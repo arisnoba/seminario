@@ -1,0 +1,47 @@
+.contact {
+  display: grid;
+  gap: clamp(28px, 6vw, 90px);
+  align-content: start;
+  min-height: 56svh;
+  margin: 26px var(--edge) clamp(48px, 8vw, 120px);
+}
+
+.contact h1 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(72px, 12vw, 180px);
+  letter-spacing: -.04em;
+  line-height: .85;
+  text-transform: uppercase;
+}
+
+.inquiry { border-top: 1px solid var(--line); padding-top: 19px; }
+.inquiry > p:first-child { color: var(--muted); font-size: 13px; }
+
+.address {
+  display: block;
+  width: fit-content;
+  margin: 7px 0 16px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(30px, 6vw, 75px);
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.address:hover { color: var(--accent); }
+.address span { font-family: var(--body); font-size: .52em; }
+
+.copy {
+  min-height: 44px;
+  border: 1px solid var(--ink);
+  padding-inline: 14px;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.copy:hover { background: var(--ink); color: var(--paper); }
+.status, .sample { color: var(--muted); font-size: 12px; margin: 9px 0; }
+.inquiry input { max-width: 100%; padding: 8px; color: var(--ink); background: var(--paper); font: inherit; }

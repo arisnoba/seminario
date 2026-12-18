@@ -6,6 +6,10 @@
   --accent: #943c2d;
   --image-bg: #ded9cc;
   --edge: clamp(26px, 4.15vw, 76px);
+  /* Content stays edge-to-edge through 4K and ultrawide; only past ~5K width
+     does it cap out and center, so a single giant display doesn't stretch
+     images and type into an unreadable mess. */
+  --stage: 4800px;
   --display: "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: "DM Sans", sans-serif;
 }
@@ -41,6 +45,10 @@ h1, h2, p, figure, dl, dd { margin: 0; }
 
 @media (max-width: 760px) {
   :root { --edge: 20px; }
+}
+
+@media (min-width: 4800px) {
+  :root { --edge: max(76px, calc((100vw - var(--stage)) / 2)); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
