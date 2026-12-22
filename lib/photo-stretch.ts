@@ -63,13 +63,14 @@ function stretchWall(wall: HTMLElement) {
 
 /** Stretches each photo inside its frame, which stays put and clips it. */
 function stretchPhotos(root: HTMLElement) {
+  // A moving cover lies over its still, so both stretch.
   const near = new Set<HTMLElement>();
   const view = new IntersectionObserver((entries) => {
     for (const { isIntersecting, target } of entries) {
-      const photo = target.querySelector("img");
-      if (!photo) continue;
-      if (isIntersecting) near.add(photo);
-      else if (near.delete(photo)) apply(photo, REST_STATE, "");
+      for (const photo of target.querySelectorAll<HTMLElement>("img, video")) {
+        if (isIntersecting) near.add(photo);
+        else if (near.delete(photo)) apply(photo, REST_STATE, "");
+      }
     }
   }, { rootMargin: "25% 0px" });
   // The frame's parent, because a frame waiting to be revealed has no visible area.

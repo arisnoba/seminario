@@ -19,6 +19,8 @@ export type PublicProject = {
   /** Shown on the home page, with a detail page. Otherwise it is only a line in the Archive. */
   hasPage: boolean;
   cover: Photo;
+  /** Plays over the cover on the home page when the first item is a video. */
+  coverVideo: string | null;
   // For the detail page. Empty without one, so unpublished details stay out of the Archive's HTML.
   client: string;
   role: string;
@@ -47,6 +49,7 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
       type: project.type,
       hasPage,
       cover: { src: still, alt: altOf(first), position: positionOf(first) },
+      coverVideo: hasPage && first.kind === "video" ? first.src : null,
       // Already the headline when there is no artist.
       client: hasPage && project.artist.trim() ? project.client.trim() : "",
       role: hasPage ? project.role.trim() : "",

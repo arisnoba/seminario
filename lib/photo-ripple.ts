@@ -90,9 +90,25 @@ function createBuffer(gl: WebGL2RenderingContext): Buffer {
   return { texture, framebuffer };
 }
 
+type Source = HTMLImageElement | HTMLVideoElement;
+
+const isVideo = (source: Source): source is HTMLVideoElement => source instanceof HTMLVideoElement;
+const sizeOf = (source: Source) => isVideo(source)
+  ? { width: source.videoWidth, height: source.videoHeight }
+  : { width: source.naturalWidth, height: source.naturalHeight };
+
+/** The moving cover once it shows, or the still. Null until there is something to draw. */
+function sourceIn(element: HTMLElement): Source | null {
+  const video = element.querySelector<HTMLVideoElement>("video[data-started]");
+  if (video && video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return video;
+  const image = element.querySelector("img");
+  return image?.complete && image.naturalWidth ? image : null;
+}
+
 /** The part of the image shown by `object-fit: cover`, in bottom-up texture coordinates. */
-function coverCrop(image: HTMLImageElement) {
-  const ratio = image.naturalWidth / image.naturalHeight / (image.clientWidth / image.clientHeight);
+function coverCrop(image: Source) {
+  const { width, height } = sizeOf(image);
+  const ratio = width / height / (image.clientWidth / image.clientHeight);
   const [px, py] = getComputedStyle(image).objectPosition.split(" ").map((value) => parseFloat(value) / 100);
   return ratio > 1
     ? { crop: { x: 1 / ratio, y: 1 }, offset: { x: (1 - 1 / ratio) * px, y: 0 } }
@@ -114,6 +130,7 @@ function createRenderer() {
   let read = createBuffer(gl);
   let write = createBuffer(gl);
   let host: HTMLElement | null = null;
+  let moving: HTMLVideoElement | null = null;
   let view = { crop: { x: 1, y: 1 }, offset: ZERO };
   let hovering = false;
   let leftAt = 0;
@@ -135,11 +152,18 @@ function createRenderer() {
     cancelAnimationFrame(frame);
     frame = 0;
     host = null;
+    moving = null;
     hovering = false;
     canvas.remove();
   }
 
-  function mount(element: HTMLElement, source: HTMLImageElement) {
+  function upload(source: Source) {
+    gl!.bindTexture(gl!.TEXTURE_2D, image);
+    gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, true);
+    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, source);
+  }
+
+  function mount(element: HTMLElement, source: Source) {
     stop();
     host = element;
     // Before the first draw, which would otherwise count as an ended hover and stop at once.
@@ -148,9 +172,8 @@ function createRenderer() {
     canvas.width = Math.round(element.clientWidth * density);
     canvas.height = Math.round(element.clientHeight * density);
     view = coverCrop(source);
-    gl!.bindTexture(gl!.TEXTURE_2D, image);
-    gl!.pixelStorei(gl!.UNPACK_FLIP_Y_WEBGL, true);
-    gl!.texImage2D(gl!.TEXTURE_2D, 0, gl!.RGBA, gl!.RGBA, gl!.UNSIGNED_BYTE, source);
+    moving = isVideo(source) ? source : null;
+    upload(source);
     for (const { framebuffer } of [read, write]) {
       gl!.bindFramebuffer(gl!.FRAMEBUFFER, framebuffer);
       gl!.clearColor(0, 0, 0, 1);
@@ -191,6 +214,9 @@ function createRenderer() {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     [read, write] = [write, read];
 
+    // The canvas hides the video, so it has to keep up with it. Seeking briefly leaves no frame.
+    if (moving && moving.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) upload(moving);
+
     gl.useProgram(photo.program);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
@@ -209,16 +235,18 @@ function createRenderer() {
   }
 
   function enter(element: HTMLElement, event: PointerEvent) {
-    const source = element.querySelector("img");
-    if (!source?.complete || !source.naturalWidth || gl!.isContextLost()) return;
-    if (host === element) hovering = true;
+    const source = sourceIn(element);
+    if (!source || gl!.isContextLost()) return;
+    // A video that started under the cursor takes over from its still.
+    if (host === element && moving === (isVideo(source) ? source : null)) hovering = true;
     else mount(element, source);
     last = { x: event.clientX, y: event.clientY, time: performance.now() };
     cursor = pointer = place(element, event);
   }
 
   function move(element: HTMLElement, event: PointerEvent) {
-    if (host !== element || !hovering) return enter(element, event);
+    const videoStarted = !moving && element.querySelector("video[data-started]") !== null;
+    if (host !== element || !hovering || videoStarted) return enter(element, event);
     const now = performance.now();
     const elapsed = Math.max(16, now - last.time);
     push = mixPoint(push, { x: (event.clientX - last.x) / elapsed, y: -(event.clientY - last.y) / elapsed }, 0.25);

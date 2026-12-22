@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { projectHref } from "@/data/projects";
 import type { PublicProject } from "@/lib/public-project";
+import { CoverVideo } from "./cover-video";
 import { Portrait } from "./portrait";
 import { usePhotoMotion } from "./use-photo-motion";
 import styles from "./cover-gallery.module.css";
@@ -44,6 +45,7 @@ export function CoverGallery({ projects, repeats }: { projects: PublicProject[];
                 style={{ "--reveal-delay": `${(index % COLUMNS) * COLUMN_DELAY_MS}ms` } as CSSProperties}
               >
                 <Portrait photo={project.cover} cover={project.slug} priority={index < COLUMNS} />
+                {project.coverVideo && <CoverVideo src={project.coverVideo} position={project.cover.position} />}
               </div>
               <div className={styles.caption}>
                 <span className={styles.artist}>{project.artist}</span>
