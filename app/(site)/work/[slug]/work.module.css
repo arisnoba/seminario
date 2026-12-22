@@ -1,4 +1,11 @@
-.work { margin: clamp(15px, 1vw, 40px) var(--edge) clamp(80px, 10vw, 180px); }
+/* When the screen is taller than the work, the space goes above it and it rests on the footer. */
+.work {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin: clamp(15px, 1vw, 40px) var(--edge) clamp(16px, 1.5vw, 32px);
+}
 
 .railFoot a:hover { color: var(--accent); }
 

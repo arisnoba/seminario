@@ -86,14 +86,14 @@
   gap: 13px 24px;
   flex-wrap: wrap;
   align-items: center;
-  margin-inline: var(--edge);
+  /* Rests on the bottom of the screen when the page is shorter. */
+  margin: auto var(--edge) 0;
   padding: 48px 0 28px;
   color: var(--muted);
   font-size: 11px;
 }
 
-.footer a:first-child { font-weight: 500; }
-.footer p span { margin-inline: 3px; }
+.footer p a { font-weight: 500; }
 .footerContact { margin-left: auto; }
 
 @media (max-width: 760px) {

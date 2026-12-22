@@ -28,8 +28,7 @@ export function SiteHeader({ home, current }: { home?: boolean; current?: "archi
 export function SiteFooter() {
   return (
     <footer className={styles.footer}>
-      <a href="/">Seminario</a>
-      {site.prototype && <p>Portfolio prototype <span aria-hidden="true">/</span> Fictional projects</p>}
+      <p>© {new Date().getFullYear()} <a href="/">Seminario</a>. All rights reserved.</p>
       <a className={styles.footerContact} href="/contact">Contact</a>
     </footer>
   );
