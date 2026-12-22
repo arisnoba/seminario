@@ -42,9 +42,11 @@ export function CoverGallery({ projects, repeats }: { projects: PublicProject[];
                 className={styles.frame}
                 data-photo=""
                 data-reveal=""
+                // A moving cover travels with its video, not just the still under it.
+                data-project-cover={project.coverVideo ? project.slug : undefined}
                 style={{ "--reveal-delay": `${(index % COLUMNS) * COLUMN_DELAY_MS}ms` } as CSSProperties}
               >
-                <Portrait photo={project.cover} cover={project.slug} priority={index < COLUMNS} />
+                <Portrait photo={project.cover} cover={project.coverVideo ? undefined : project.slug} priority={index < COLUMNS} />
                 {project.coverVideo && <CoverVideo src={project.coverVideo} position={project.cover.position} />}
               </div>
               <div className={styles.caption}>

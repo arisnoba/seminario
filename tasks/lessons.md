@@ -12,3 +12,4 @@
 - **HTTPS가 아닌 LAN 주소**: `crypto.randomUUID`가 없다. `lib/admin/new-id.ts`를 쓴다.
 - **hover 효과 시험**: 페이지를 열고 2.5초 안에만 시험하면 `leftAt = 0`인 첫 상태의 오류가 가려진다. 3초 이상 기다린 뒤와 다른 사진을 거친 뒤에도 hover하고, canvas가 붙었는지가 아니라 픽셀이 사진과 같은지 본다.
 - **터치에서 레이아웃을 움직이는 효과**: 손가락이 화면을 직접 잡고 있어 벽 전체를 늘리면 사진이 손에서 미끄러진다. 레퍼런스를 따라 할 때는 휴대폰용 분기까지 읽는다.
+- **비율이 다른 View Transition**: `::view-transition-old/new`는 기본이 `overflow: visible`이라 `object-fit: cover`만으로는 넘친 부분이 틀 밖에 보인다. `overflow: clip`을 함께 쓴다. 애니메이션을 중간에 멈추고 캡처해야 드러난다.

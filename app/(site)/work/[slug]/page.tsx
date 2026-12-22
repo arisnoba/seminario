@@ -46,10 +46,10 @@ export default async function WorkPage({ params }: Params) {
             {project.media.map((item, index) => (
               <figure key={item.id}>
                 {item.kind === "video" ? (
-                  <ProjectVideo video={item} />
+                  <ProjectVideo video={item} cover={index === 0 ? project.slug : undefined} />
                 ) : (
                   <div className={styles.photo} data-photo="" data-reveal={index === 0 ? undefined : ""}>
-                    <Portrait photo={item} cover={index === 0 ? project.slug : undefined} priority={index === 0} />
+                    <Portrait photo={item} cover={index === 0 ? project.slug : undefined} priority={index === 0} natural />
                   </div>
                 )}
               </figure>

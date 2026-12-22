@@ -1,11 +1,12 @@
 import { headlineOf, stillOf } from "./admin/project-rules.ts";
 import type { AdminProject, MediaItem } from "./admin/types";
 
-export type Photo = { src: string; alt: string; position?: string };
+/** The size in pixels is unknown for the photos that came with the site. */
+export type Photo = { src: string; alt: string; position?: string; width?: number; height?: number };
 
 export type PublicMedia =
   | ({ id: string; kind: "image" } & Photo)
-  | { id: string; kind: "video"; src: string; alt: string; poster: string | null; width?: number; height?: number };
+  | { id: string; kind: "video"; src: string; alt: string; poster: string | null; position?: string; width?: number; height?: number };
 
 /** What visitors get to see of a project. */
 export type PublicProject = {
@@ -63,6 +64,6 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
 function toPublicMedia(item: MediaItem, alt: string): PublicMedia {
   const { id, src, poster, width, height } = item;
   return item.kind === "video"
-    ? { id, kind: "video", src, alt, poster, width, height }
-    : { id, kind: "image", src, alt, position: positionOf(item) };
+    ? { id, kind: "video", src, alt, poster, position: positionOf(item), width, height }
+    : { id, kind: "image", src, alt, position: positionOf(item), width, height };
 }

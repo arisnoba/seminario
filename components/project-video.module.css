@@ -1,7 +1,7 @@
 .video {
   display: block;
-  width: 100%;
-  /* Keeps the controls of a vertical video on screen. */
-  max-height: calc(100svh - var(--header));
-  background: var(--ink);
+  /* As wide as fits while the controls of a vertical video stay on screen. */
+  width: min(100%, calc((100svh - var(--header)) * var(--ratio, 1.78)));
+  aspect-ratio: var(--ratio, auto);
+  margin-inline: auto;
 }

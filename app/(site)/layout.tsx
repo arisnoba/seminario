@@ -70,10 +70,34 @@ const coverTransitions = `
 
     transition.types?.add('cover');
     transition.types?.add('cover-' + match.direction);
-    sheet.replaceSync(coverSelector(cover, rail, selector) + '{view-transition-name:project-cover}');
+    // The frame closes in on the same point of the photo as the crop on the home page.
+    const image = cover.querySelector('img');
+    const focus = image ? getComputedStyle(image).objectPosition : cover.dataset.focus ?? '50% 50%';
+    sheet.replaceSync(coverSelector(cover, rail, selector) + '{view-transition-name:project-cover}'
+      + '::view-transition-old(project-cover),::view-transition-new(project-cover){object-position:' + focus + '}');
     const clear = () => sheet.replaceSync('');
     transition.finished.then(clear, clear);
-    return true;
+    return cover;
+  }
+
+  const videoIn = (cover) => cover.matches('video') ? cover : cover.querySelector('video');
+
+  // Where a moving cover is, and what it shows, so the next page can carry on from there.
+  function readVideo(cover) {
+    const video = videoIn(cover);
+    if (!video || video.readyState < 2) return;
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext('2d')?.drawImage(video, 0, 0);
+    return { at: video.currentTime, frame: canvas.toDataURL('image/jpeg', .85) };
+  }
+
+  function resumeVideo(cover, state) {
+    const video = videoIn(cover);
+    if (!video || !state) return;
+    if (video.poster) video.poster = state.frame;
+    video.currentTime = state.at;
   }
 
   // Safari versions with cross-document transitions but no Navigation API
@@ -91,9 +115,10 @@ const coverTransitions = `
     const from = location.pathname;
     const to = sameOriginPath(event.activation?.entry?.url) ?? linkTarget ?? sameOriginPath(document.referrer);
     linkTarget = undefined;
-    if (!prepare(event.viewTransition, scene(from, to))) return;
+    const cover = prepare(event.viewTransition, scene(from, to));
+    if (!cover) return;
     try {
-      sessionStorage.setItem(handoffKey, JSON.stringify({ from, to, time: Date.now() }));
+      sessionStorage.setItem(handoffKey, JSON.stringify({ from, to, time: Date.now(), video: readVideo(cover) }));
     } catch { /* Navigation still works with browser storage disabled. */ }
   });
 
@@ -106,14 +131,15 @@ const coverTransitions = `
     } catch { /* Navigation still works with browser storage disabled. */ }
     if (!event.viewTransition) return;
 
-    const from = sameOriginPath(window.navigation?.activation?.from?.url)
-      ?? (handoff?.to === location.pathname && Date.now() - handoff.time < 5000 ? handoff.from : undefined);
+    if (handoff?.to !== location.pathname || Date.now() - handoff.time > 5000) handoff = undefined;
+    const from = sameOriginPath(window.navigation?.activation?.from?.url) ?? handoff?.from;
     const match = scene(from, location.pathname);
     if (match?.direction === 'return') {
       seen.replaceSync('[data-cover-rail] [data-reveal]{clip-path:none!important;transform:none!important;transition:none!important}');
       restoreGallery();
     }
-    prepare(event.viewTransition, match);
+    const cover = prepare(event.viewTransition, match);
+    if (cover) resumeVideo(cover, handoff?.video);
   });
 })();
 `;

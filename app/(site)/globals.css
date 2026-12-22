@@ -102,15 +102,24 @@ html:active-view-transition-type(cover) [data-ripple] { opacity: 0; }
   ::view-transition-new(project-cover) {
     width: 100%;
     height: 100%;
-    object-fit: fill;
+    /* The cover is cropped on the home page and whole on the detail page. The whole one is shown
+       throughout, so the frame opens or closes around a photo that never swaps or distorts. */
+    object-fit: cover;
+    /* Browsers let these overflow by default. */
+    overflow: clip;
     mix-blend-mode: normal;
   }
 
-  ::view-transition-old(project-cover) {
+  ::view-transition-old(project-cover) { animation: none; }
+  /* Both look alike at the start; the fade only covers a photo still being decoded. */
+  ::view-transition-new(project-cover) { animation: arrive-cover 90ms linear both; }
+
+  html:active-view-transition-type(cover-return)::view-transition-old(project-cover) {
     z-index: 1;
-    animation: source-cover 540ms linear both;
+    /* By then the frame is nearly closed, and a video has played on underneath. */
+    animation: leave-cover 560ms linear both;
   }
-  ::view-transition-new(project-cover) { animation: none; }
+  html:active-view-transition-type(cover-return)::view-transition-new(project-cover) { animation: none; }
 
   html:active-view-transition-type(cover)::view-transition-old(root) {
     animation: leave-scene 205ms ease both;
@@ -125,9 +134,14 @@ html:active-view-transition-type(cover) [data-ripple] { opacity: 0; }
   }
 }
 
-@keyframes source-cover {
-  0%, 72% { opacity: 1; }
+@keyframes leave-cover {
+  0%, 75% { opacity: 1; }
   to { opacity: 0; }
+}
+
+@keyframes arrive-cover {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes leave-scene {

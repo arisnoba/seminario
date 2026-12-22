@@ -12,7 +12,6 @@
 }
 
 .stream { display: grid; gap: 24px; }
-.stream figure:first-child picture { aspect-ratio: 4 / 5; }
 .photo { position: relative; overflow: hidden; }
 
 /* Rests on the bottom of the screen beside the much taller photo column. */
