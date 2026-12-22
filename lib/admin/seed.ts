@@ -1,4 +1,4 @@
-import { projects, type Photo } from "@/data/projects";
+import { projects, type Photo } from "../../data/projects.ts";
 import type { AdminProject, MediaItem } from "./types";
 
 function toMedia(photo: Photo, id: string): MediaItem {

@@ -1,4 +1,4 @@
-import { stillOf } from "./admin/project-rules.ts";
+import { headlineOf, stillOf } from "./admin/project-rules.ts";
 import type { AdminProject, MediaItem } from "./admin/types";
 
 export type Photo = { src: string; alt: string; position?: string };
@@ -10,7 +10,9 @@ export type PublicMedia =
 /** What visitors get to see of a project. */
 export type PublicProject = {
   slug: string;
+  /** The magazine or brand when no artist is known. */
   artist: string;
+  /** Empty when only a magazine or brand is known. */
   title: string;
   year: string;
   type: string;
@@ -33,9 +35,9 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
     const still = first && stillOf(first);
     if (project.visibility === "hidden" || !still) return [];
 
-    const artist = project.artist.trim();
+    const artist = headlineOf(project);
     const title = project.title.trim();
-    const altOf = (item: MediaItem) => item.alt.trim() || `${artist} — ${title}`;
+    const altOf = (item: MediaItem) => item.alt.trim() || `${artist} — ${title || project.year.trim()}`;
     const hasPage = project.visibility === "home";
     return {
       slug: project.slug,
@@ -45,7 +47,8 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
       type: project.type,
       hasPage,
       cover: { src: still, alt: altOf(first), position: positionOf(first) },
-      client: hasPage ? project.client.trim() : "",
+      // Already the headline when there is no artist.
+      client: hasPage && project.artist.trim() ? project.client.trim() : "",
       role: hasPage ? project.role.trim() : "",
       credits: hasPage ? project.credits : "",
       instagramUrl: hasPage ? project.instagramUrl.trim() : "",

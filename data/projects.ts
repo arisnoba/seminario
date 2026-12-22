@@ -33,7 +33,7 @@ export const site = {
   name: "SEMINARIO",
   email: "studio@seminario.example",
   prototype: true,
-  coverPreviewRepeats: 4,
+  coverPreviewRepeats: 1,
 };
 
 // Sample content, shown until something is saved in the admin.

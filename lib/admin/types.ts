@@ -17,7 +17,7 @@ export type MediaItem = {
 
 export type AdminProject = {
   id: string;
-  /** Empty until the first save. It never changes afterwards, so shared links keep working. */
+  /** Empty until it first goes public. It never changes afterwards, so shared links keep working. */
   slug: string;
   artist: string;
   title: string;

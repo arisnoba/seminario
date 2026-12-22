@@ -13,6 +13,7 @@ export function Still({ src, focus, className }: {
         <img
           src={src}
           alt=""
+          loading="lazy"
           draggable={false}
           className="size-full object-cover"
           style={focus && { objectPosition: `${focus.x}% ${focus.y}%` }}

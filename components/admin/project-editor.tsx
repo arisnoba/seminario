@@ -125,9 +125,14 @@ export function ProjectEditor({ id }: { id: string }) {
           <FormField id="title" label="제목" error={errors.title}>
             <Input id="title" className="h-11" autoComplete="off" value={project.title} onChange={(event) => update({ title: event.target.value })} {...invalidProps("title", errors.title)} />
           </FormField>
+          <FormField id="client" label="클라이언트 (매체, 브랜드)">
+            <Input id="client" className="h-11" autoComplete="off" value={project.client} onChange={(event) => update({ client: event.target.value })} />
+            <p className="text-sm text-muted-foreground">아티스트를 비워두면 이 이름이 대신 나와요.</p>
+          </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField id="type" label="종류">
               <NativeSelect id="type" className="w-full [&>select]:h-11 [&>select]:text-base md:[&>select]:text-sm" value={project.type} onChange={(event) => update({ type: event.target.value })}>
+                {!project.type && <NativeSelectOption value="">선택 안 함</NativeSelectOption>}
                 {PROJECT_TYPES.map((type) => <NativeSelectOption key={type} value={type}>{type}</NativeSelectOption>)}
               </NativeSelect>
             </FormField>
@@ -142,7 +147,7 @@ export function ProjectEditor({ id }: { id: string }) {
             <h2 className="font-medium">상세페이지</h2>
             {!isHome && (
               <p className="text-sm text-muted-foreground">
-                메인에 노출할 때만 입력하면 돼요.{project.credits || project.client || project.role ? " 입력해둔 내용은 그대로 보관돼요." : ""}
+                메인에 노출할 때만 입력하면 돼요.{project.credits || project.role ? " 입력해둔 내용은 그대로 보관돼요." : ""}
               </p>
             )}
           </div>
@@ -150,9 +155,6 @@ export function ProjectEditor({ id }: { id: string }) {
           {(isHome || errors.instagramUrl) && (
             <>
               <CreditsField value={project.credits} onChange={(credits) => update({ credits })} />
-              <FormField id="client" label="클라이언트 (선택)">
-                <Input id="client" className="h-11" autoComplete="off" value={project.client} onChange={(event) => update({ client: event.target.value })} />
-              </FormField>
               <FormField id="role" label="담당 역할 (선택)">
                 <Input id="role" className="h-11" autoComplete="off" placeholder="Hair Direction, On-Set Styling" value={project.role} onChange={(event) => update({ role: event.target.value })} />
               </FormField>

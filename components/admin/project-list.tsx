@@ -8,6 +8,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { moveWithin, validateProject } from "@/lib/admin/project-rules";
 import { newId } from "@/lib/admin/new-id";
@@ -18,6 +19,14 @@ import { ProjectRow } from "./project-row";
 
 type Tab = "all" | "home";
 
+const FILTERS = {
+  all: { label: "모든 상태", matches: () => true },
+  hidden: { label: "비공개", matches: ({ visibility }: AdminProject) => visibility === "hidden" },
+  artist: { label: "아티스트 없음", matches: ({ artist }: AdminProject) => !artist.trim() },
+  credits: { label: "크레딧 없음", matches: ({ credits }: AdminProject) => !credits.trim() },
+};
+type Filter = keyof typeof FILTERS;
+
 const SAVE_FAILED = "저장하지 못했어요. 다시 시도해주세요.";
 
 export function ProjectList() {
@@ -26,6 +35,7 @@ export function ProjectList() {
   const [drafts, setDrafts] = useState<AdminProject[]>([]);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
 
   const load = useCallback(
@@ -50,7 +60,8 @@ export function ProjectList() {
   const visible = projects.filter(
     (project) =>
       (tab === "all" || project.visibility === "home") &&
-      `${project.artist} ${project.title} ${project.year}`.toLowerCase().includes(words),
+      FILTERS[filter].matches(project) &&
+      `${project.artist} ${project.client} ${project.title} ${project.year}`.toLowerCase().includes(words),
   );
 
   async function setHome(project: AdminProject, home: boolean) {
@@ -107,11 +118,22 @@ export function ProjectList() {
             />
           </div>
         </div>
+        <div className="flex items-center gap-3">
+          <NativeSelect
+            aria-label="상태로 거르기"
+            className="[&>select]:h-11"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value as Filter)}
+          >
+            {Object.entries(FILTERS).map(([key, { label }]) => <NativeSelectOption key={key} value={key}>{label}</NativeSelectOption>)}
+          </NativeSelect>
+          <span role="status" className="text-sm text-muted-foreground">{visible.length}개</span>
+        </div>
       </header>
 
       <main className="px-4">
         <BrowserImport onImported={load} />
-        {newDrafts.length > 0 && tab === "all" && !words && (
+        {newDrafts.length > 0 && tab === "all" && filter === "all" && !words && (
           <ul aria-label="작성 중인 새 프로젝트" className="mb-2 border-b pb-2">
             {newDrafts.map((draft) => (
               <ProjectRow key={draft.id} project={draft} href={editPath(draft.id)} draft />
@@ -141,7 +163,7 @@ export function ProjectList() {
 
         {visible.length === 0 && (
           <p className="py-16 text-center text-sm text-muted-foreground">
-            {words ? "검색 결과가 없어요." : tab === "home" ? "메인에 노출된 프로젝트가 없어요. 전체 목록에서 스위치를 켜주세요." : "아직 프로젝트가 없어요. 첫 프로젝트를 올려보세요."}
+            {words || filter !== "all" ? "조건에 맞는 프로젝트가 없어요." : tab === "home" ? "메인에 노출된 프로젝트가 없어요. 전체 목록에서 스위치를 켜주세요." : "아직 프로젝트가 없어요. 첫 프로젝트를 올려보세요."}
           </p>
         )}
       </main>

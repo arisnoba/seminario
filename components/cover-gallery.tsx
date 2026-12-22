@@ -47,7 +47,7 @@ export function CoverGallery({ projects, repeats }: { projects: PublicProject[];
               </div>
               <div className={styles.caption}>
                 <span className={styles.artist}>{project.artist}</span>
-                <span className={styles.project}>{project.title}</span>
+                <span className={styles.project}>{project.title || project.year}</span>
               </div>
             </a>
           </li>

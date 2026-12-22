@@ -22,7 +22,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const project = await findProject(slug);
-  return project ? { title: `${project.artist} — ${project.title}` } : {};
+  return project ? { title: `${project.artist} — ${project.title || project.year}` } : {};
 }
 
 export default async function WorkPage({ params }: Params) {
@@ -58,7 +58,7 @@ export default async function WorkPage({ params }: Params) {
           <div className={styles.rail}>
             <header className={styles.title}>
               <h1>{project.artist}</h1>
-              <p>{project.title}</p>
+              {project.title && <p>{project.title}</p>}
             </header>
             <dl className={styles.meta}>
               {meta.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}

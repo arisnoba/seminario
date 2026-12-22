@@ -71,14 +71,19 @@ function assertComplete(project: AdminProject) {
   if (problem) throw new ContentError(422, problem);
 }
 
+/** The address is decided here, once, when a project first goes public. By then its name is known. */
+const withSlug = (project: AdminProject, taken: string[]): AdminProject =>
+  project.slug || project.visibility === "hidden"
+    ? project
+    : { ...project, slug: uniqueSlug(project, project.id, taken) };
+
 /** New projects go to the top. Saving ends the draft. */
 export function saveProject(project: AdminProject) {
   assertComplete(project);
   return change(({ projects, drafts }) => {
     const existing = projects.find(({ id }) => id === project.id);
-    // The address is decided here, once, whatever the browser sends.
     const taken = without(projects, project.id).map(({ slug }) => slug);
-    const saved = { ...project, slug: existing?.slug || uniqueSlug(project, project.id, taken) };
+    const saved = withSlug({ ...project, slug: existing?.slug ?? "" }, taken);
     return {
       projects: existing ? projects.map((item) => (item.id === saved.id ? saved : item)) : [saved, ...projects],
       drafts: without(drafts, project.id),
@@ -93,7 +98,11 @@ export function setVisibility(id: string, visibility: Visibility) {
     const project = content.projects.find((item) => item.id === id);
     if (!project) throw new ContentError(404, "프로젝트를 찾을 수 없어요.");
     assertComplete({ ...project, visibility });
-    return { projects: set(content.projects), drafts: set(content.drafts) };
+    const taken = without(content.projects, id).map(({ slug }) => slug);
+    return {
+      projects: set(content.projects).map((item) => (item.id === id ? withSlug(item, taken) : item)),
+      drafts: set(content.drafts),
+    };
   });
 }
 
