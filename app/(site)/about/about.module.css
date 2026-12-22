@@ -34,7 +34,7 @@
 
 .text h2 { margin-bottom: 14px; }
 
-.specialties, .clients { margin: 0; padding: 0; list-style: none; }
+.specialties, .names { margin: 0; padding: 0; list-style: none; }
 .specialties { display: grid; gap: 24px; }
 
 .specialties li {
@@ -54,9 +54,9 @@
 }
 
 .terms dt { margin-bottom: 4px; }
-.terms dd, .clients { font-size: 15px; line-height: 1.4; }
-.clients { columns: 2; column-gap: 24px; }
-.clients li { padding-bottom: 5px; break-inside: avoid; }
+.terms dd, .names { font-size: 15px; line-height: 1.4; }
+.names { columns: 2; column-gap: 24px; }
+.names li { padding-bottom: 5px; break-inside: avoid; }
 
 .contact {
   display: inline-flex;

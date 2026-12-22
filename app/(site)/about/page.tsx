@@ -44,10 +44,16 @@ export default async function AboutPage() {
                 {about.terms.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
               </dl>
             </section>
+            <section>
+              <h2>Selected artists</h2>
+              <ul className={styles.names}>
+                {about.artists.map((artist) => <li key={artist}>{artist}</li>)}
+              </ul>
+            </section>
             {clients.length > 0 && (
               <section>
                 <h2>Selected clients</h2>
-                <ul className={styles.clients}>
+                <ul className={styles.names}>
                   {clients.map((client) => <li key={client}>{client}</li>)}
                 </ul>
               </section>

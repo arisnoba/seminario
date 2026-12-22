@@ -166,6 +166,7 @@ ${about.specialties.map(({ name, detail }) => `- ${name}: ${detail}`).join("\n")
 ## Working together
 
 ${about.terms.map(({ label, value }) => `- ${label}: ${value}`).join("\n")}
+- Selected artists: ${about.artists.join(", ")}
 - Contact: ${site.email}
 - Profiles: ${seo.person.profiles.join(", ")}
 

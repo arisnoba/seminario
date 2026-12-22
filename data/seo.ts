@@ -8,7 +8,7 @@ export const seo = {
   url: "https://seminario.example",
   title: "SEMINARIO — Hair Stylist Portfolio",
   description:
-    "Portfolio of Park Semin (Seminario), a hair stylist working across magazine editorials, album artwork, music videos, and brand campaigns.",
+    "Portfolio of Park Semin (Seminario), a hair stylist creating hair, headpieces, and wigs for magazine editorials, album artwork, music videos, and brand campaigns.",
   person: {
     name: "Park Semin",
     /** Other names people search for. */
