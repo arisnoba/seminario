@@ -1,7 +1,7 @@
 /** Scroll stretch: scroll speed becomes a vertical scale that eases back out at rest. */
 export const STRETCH = {
   /** Extra height at full speed. */
-  amount: 0.22,
+  amount: 0.25,
   /** Scroll speed, in px per 1/60s, that reaches the full amount. */
   fullSpeed: 50,
   easeMs: 800,
@@ -10,9 +10,6 @@ export const STRETCH = {
   /** How quickly a sudden change of anchor is absorbed. */
   glideMs: 110,
 } as const;
-
-/** Extra height of a single photo inside its fixed frame, on touch screens. */
-export const PHOTO_AMOUNT = 0.25;
 
 const FRAME_MS = 1000 / 60;
 const DIRECTION_DEADZONE = 0.03;
@@ -67,7 +64,7 @@ function anchorFor({ y, top, height, viewport }: StretchFrame, direction: 1 | -1
 }
 
 /** Advances everything but the anchor. */
-function stepScale(state: StretchState, { now, y }: Pick<StretchFrame, "now" | "y">, amount: number): StretchState {
+function stepScale(state: StretchState, { now, y }: Pick<StretchFrame, "now" | "y">): StretchState {
   const elapsed = clamp(now - state.time, 4, 64);
   // Phones can report a scroll position less often than they draw, so speed is measured
   // from the last movement rather than the last frame.
@@ -80,7 +77,7 @@ function stepScale(state: StretchState, { now, y }: Pick<StretchFrame, "now" | "
   const releasing = !moving && state.to !== 1 && now - movedAt > STRETCH.restMs;
   const retarget = moving || releasing;
   const from = retarget ? state.scale : state.from;
-  const to = moving ? 1 + Math.abs(speed) * amount : releasing ? 1 : state.to;
+  const to = moving ? 1 + Math.abs(speed) * STRETCH.amount : releasing ? 1 : state.to;
   // Starting from the previous frame keeps the ease advancing while it is retargeted every frame.
   const easeStart = retarget ? now - elapsed : state.easeStart;
 
@@ -103,7 +100,7 @@ function holdAt(state: StretchState, next: StretchState, anchor: number, isJump:
 
 /** The whole wall stretches as one sheet. */
 export function stepStretch(state: StretchState, frame: StretchFrame): StretchState {
-  const next = stepScale(state, frame, STRETCH.amount);
+  const next = stepScale(state, frame);
   if (next.settled) return next;
   const scrolled = Math.abs(frame.y - state.y);
   return holdAt(state, next, anchorFor(frame, next.direction), (distance) => Math.abs(distance) > scrolled + 4);
@@ -111,7 +108,7 @@ export function stepStretch(state: StretchState, frame: StretchFrame): StretchSt
 
 /** Each photo stretches inside its own frame, held at its top going down and its bottom going up. */
 export function stepPhotoStretch(state: StretchState, frame: Pick<StretchFrame, "now" | "y">): StretchState {
-  const next = stepScale(state, frame, PHOTO_AMOUNT);
+  const next = stepScale(state, frame);
   if (next.settled) return next;
   return holdAt(state, next, next.direction > 0 ? 0 : 1, (distance) => distance !== 0);
 }
