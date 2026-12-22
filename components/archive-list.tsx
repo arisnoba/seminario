@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, type CSSProperties, type MouseEvent } from "react";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { projectHref } from "@/data/projects";
 import type { PublicProject } from "@/lib/public-project";
 import { Portrait } from "./portrait";
+import { useRowAccents } from "./use-row-accents";
 import styles from "./archive-list.module.css";
 
 export function ArchiveList({ projects }: { projects: PublicProject[] }) {
+  const list = useRef<HTMLUListElement>(null);
+  useRowAccents(list);
   const [hovered, setHovered] = useState<PublicProject | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
@@ -21,7 +24,7 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
 
   return (
     <div className={styles.wrap}>
-      <ul className={styles.list}>
+      <ul ref={list} className={styles.list}>
         {projects.map((project) => {
           const open = opened === project.slug;
           const photoId = `archive-photo-${project.slug}`;
@@ -29,6 +32,7 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
             <li
               key={project.slug}
               className={styles.row}
+              data-accent-from={project.cover.src}
               onMouseEnter={() => setHovered(project)}
               onMouseMove={onMove}
               onMouseLeave={() => setHovered((current) => (current === project ? null : current))}

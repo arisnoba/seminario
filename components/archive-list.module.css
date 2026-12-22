@@ -9,20 +9,38 @@
   list-style: none;
 }
 
+/* The background runs to both edges of the screen while the text keeps its place. */
+.row {
+  margin-inline: calc(var(--edge) * -1);
+  transition: background-color 200ms ease;
+}
+
+/* The row fills the screen's width, so an outline outside it would be cut off. */
+.line:focus-visible { outline-color: currentColor; outline-offset: -2px; }
+
+/* The colours come from the row's photo (use-row-accents.ts). */
+.row:has(:focus-visible), .row:has([aria-expanded="true"]) {
+  background: var(--row-background, var(--image-bg));
+  color: var(--row-ink, var(--ink));
+  --label: var(--row-ink, var(--muted));
+}
+
 .line {
   display: grid;
   width: 100%;
   grid-template-columns: 3fr 4fr 3fr auto;
   column-gap: 24px;
-  padding: var(--row-pad) 0;
+  padding: var(--row-pad) var(--edge);
   border: 0;
   background: none;
+  color: inherit;
   text-align: left;
   cursor: pointer;
 }
 
 .photo {
-  width: min(100%, 360px);
+  width: min(100% - var(--edge) * 2, 360px);
+  margin-left: var(--edge);
   padding-bottom: var(--row-pad);
 }
 
@@ -37,12 +55,17 @@
   margin-bottom: 4px;
   font-size: 11px;
   font-weight: 400;
-  color: var(--muted);
+  color: var(--label, var(--muted));
 }
 
 @media (hover: hover) and (pointer: fine) {
   .list:hover .line { opacity: .35; }
-  .list .line:hover { opacity: 1; }
+  .list .row:hover .line { opacity: 1; }
+  .row:hover {
+    background: var(--row-background, var(--image-bg));
+    color: var(--row-ink, var(--ink));
+    --label: var(--row-ink, var(--muted));
+  }
   .line { transition: opacity 200ms ease; }
 }
 
