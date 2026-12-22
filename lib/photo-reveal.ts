@@ -1,6 +1,7 @@
 /**
  * Opens each `[data-reveal]` photo once it is both on screen and decoded, so the wipe
  * (styled in globals.css) covers the loading time instead of following it.
+ * `data-opened` marks a photo whose wipe has finished.
  * None opens before `openingMs` has passed; later ones open without that wait.
  */
 export function attachReveal(root: HTMLElement, openingMs = 0) {
@@ -17,6 +18,8 @@ export function attachReveal(root: HTMLElement, openingMs = 0) {
     const wait = Math.max(0, opensAt - performance.now());
     if (wait > 0) photo.style.transitionDelay = `calc(var(--reveal-delay, 0ms) + ${Math.round(wait)}ms)`;
     photo.dataset.revealed = "";
+    // Without a transition, as on the way back from a detail page, there is nothing to wait for.
+    void Promise.allSettled(photo.getAnimations().map(({ finished }) => finished)).then(() => { photo.dataset.opened = ""; });
     view.unobserve(parent);
   }
 

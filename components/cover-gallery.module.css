@@ -54,6 +54,12 @@
   .slide a:hover .caption, .slide a:focus-visible .caption { opacity: 1; }
 }
 
+/* A pointer may already rest on a photo that has yet to open, so its caption waits for it. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .caption { transition: opacity 250ms ease; }
+  .slide .frame:not([data-opened]) + .caption { opacity: 0; }
+}
+
 @media (max-width: 760px) {
   .rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
