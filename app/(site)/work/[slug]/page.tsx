@@ -5,7 +5,9 @@ import { CreditText } from "@/components/credit-text";
 import { PhotoStream } from "@/components/photo-stream";
 import { Portrait } from "@/components/portrait";
 import { ProjectVideo } from "@/components/project-video";
+import { JsonLd } from "@/components/json-ld";
 import { parseCredits } from "@/lib/credits";
+import { projectMetadata, projectSchema } from "@/lib/seo";
 import { getPublicProjects } from "@/lib/server/public-content";
 import styles from "./work.module.css";
 
@@ -22,7 +24,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const project = await findProject(slug);
-  return project ? { title: `${project.artist} — ${project.title || project.year}` } : {};
+  return project ? projectMetadata(project) : {};
 }
 
 export default async function WorkPage({ params }: Params) {
@@ -39,6 +41,7 @@ export default async function WorkPage({ params }: Params) {
 
   return (
     <>
+      <JsonLd schema={projectSchema(project)} />
       <SiteHeader />
       <main className={styles.work}>
         <article className={styles.layout}>

@@ -6,11 +6,15 @@ import "@fontsource/dm-sans/latin-500.css";
 import "lenis/dist/lenis.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/data/projects";
+import { seo } from "@/data/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: site.name, template: `%s | ${site.name}` },
-  description: "Hair styling portfolio for album artwork, music videos, editorials, and campaigns.",
+  metadataBase: new URL(seo.url),
+  title: { default: seo.title, template: `%s | ${site.name}` },
+  description: seo.description,
+  // Placeholder text should not end up in search results.
+  robots: site.prototype ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large" },
 };
 
 const coverTransitions = `

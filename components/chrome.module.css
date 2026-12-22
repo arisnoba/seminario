@@ -100,3 +100,7 @@
   .footer { font-size: 10px; }
   .footerContact { display: none; }
 }
+
+@media (max-width: 360px) {
+  .nav { gap: 10px; }
+}

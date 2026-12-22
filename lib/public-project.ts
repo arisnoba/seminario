@@ -67,3 +67,12 @@ function toPublicMedia(item: MediaItem, alt: string): PublicMedia {
     ? { id, kind: "video", src, alt, poster, position: positionOf(item), width, height }
     : { id, kind: "image", src, alt, position: positionOf(item), width, height };
 }
+
+/** The names worked with most often, first. A project may name several, split by commas. */
+export function frequentClients(projects: PublicProject[], limit = 12): string[] {
+  const names = projects.filter(({ hasPage }) => hasPage).flatMap(({ artist, title, client }) =>
+    // Without an artist or a title, the headline is the client.
+    (client || (title ? "" : artist)).split(",").map((name) => name.trim()).filter(Boolean));
+  const counts = names.reduce((all, name) => all.set(name, (all.get(name) ?? 0) + 1), new Map<string, number>());
+  return [...counts].sort(([, a], [, b]) => b - a).slice(0, limit).map(([name]) => name);
+}

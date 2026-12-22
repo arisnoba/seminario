@@ -48,3 +48,15 @@
 - [ ] 배포 전에 `public/portfolio`를 `public` 밖으로 옮기기
 - [ ] 공개할 작업을 정한 뒤 샘플 프로젝트 6개 삭제
 - [ ] 실제 iPhone에서 자동재생 확인, VP9 영상 21개를 H.264로 변환
+
+# 검색과 공유 (SEO, GEO)
+
+## 결정
+- 사이트 주소와 소개 문구는 `data/seo.ts`, 태그와 구조화 데이터 생성은 `lib/seo.ts`
+- `site.prototype`이 `true`인 동안 모든 페이지에 `noindex`. robots.txt로 막으면 `noindex`를 읽지 못하므로 막지 않는다
+- 헤어 담당자는 촬영 전체의 제작자가 아니므로 구조화 데이터에서 `creator`가 아니라 `contributor`
+
+## 남은 일
+- [ ] `data/seo.ts`, `data/about.ts`(사진, 전문 분야, 작업 방식, 조건)와 `site.email`을 실제 값으로 교체한 뒤 `site.prototype`을 `false`로
+- [ ] 제목이 같은 상세페이지 정리 (125개 중 104개)
+- [ ] 배포 후 Search Console 등록, Rich Results Test 확인

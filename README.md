@@ -22,6 +22,7 @@ npm run dev -- --hostname 0.0.0.0 --port 4173
 - 아직 로그인이 없어 관리자는 개발 서버에서만 열립니다. 배포된 사이트에서는 404입니다. 개발 서버에서는 같은 네트워크의 누구나 수정할 수 있으니 공용 Wi-Fi에서는 켜지 않습니다.
 - 홈 스크롤 확인을 위해 대표 컷을 `site.coverPreviewRepeats`만큼 반복합니다. 실제 작업으로 교체를 마치면 `site.prototype`을 `false`로 변경합니다.
 - `site.email`을 협업 이메일로 교체합니다.
+- 검색과 공유에 쓰는 주소, 소개, 프로필은 [data/seo.ts](data/seo.ts)에, About 페이지의 사진과 글은 [data/about.ts](data/about.ts)에 있습니다. 지금은 모두 더미 값입니다. `site.prototype`이 `true`인 동안은 검색에 노출되지 않습니다(`noindex`).
 
 ## 검증 명령
 

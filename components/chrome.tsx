@@ -5,7 +5,7 @@ import styles from "./chrome.module.css";
 
 const BLUR_LAYERS = 6;
 
-export function SiteHeader({ home, current }: { home?: boolean; current?: "archive" | "contact" }) {
+export function SiteHeader({ home, current }: { home?: boolean; current?: "archive" | "about" | "contact" }) {
   return (
     <>
       {/* Outside the header, whose stacking context would lift it over the photos. */}
@@ -17,6 +17,7 @@ export function SiteHeader({ home, current }: { home?: boolean; current?: "archi
         <a href="/" className={styles.wordmark} data-ink="dark" aria-label="Seminario home" aria-current={home ? "page" : undefined}>{site.name}</a>
         <nav aria-label="Main navigation" className={styles.nav}>
           <a href="/archive" data-ink="dark" aria-current={current === "archive" ? "page" : undefined}>Archive</a>
+          <a href="/about" data-ink="dark" aria-current={current === "about" ? "page" : undefined}>About</a>
           <a href="/contact" data-ink="dark" aria-current={current === "contact" ? "page" : undefined}>Contact</a>
         </nav>
         <HeaderInk />
