@@ -3,9 +3,12 @@
 import { useEffect, type RefObject } from "react";
 
 const VISIBLE_SHARE = 0.25;
+/** A video starts once the page moves less than this between two checks. */
+const CALM = { checkMs: 100, px: 80 } as const;
 
 /**
- * Plays a video without sound while it is on screen. It leaves a video alone once the visitor
+ * Plays a video without sound while it is on screen. One that is only scrolled past at speed
+ * never starts, since loading and decoding it would make the scroll stutter. It leaves a video alone once the visitor
  * has paused it, and never starts one for people who prefer reduced motion.
  */
 export function useAutoplay(ref: RefObject<HTMLVideoElement | null>) {
@@ -16,11 +19,21 @@ export function useAutoplay(ref: RefObject<HTMLVideoElement | null>) {
     video.muted = true;
     let onScreen = false;
     let pausedByVisitor = false;
+    let waiting = 0;
+
+    function playOnceCalm() {
+      const from = window.scrollY;
+      waiting = window.setTimeout(() => {
+        if (Math.abs(window.scrollY - from) > CALM.px) playOnceCalm();
+        // Refused in battery saving modes, which leaves the poster.
+        else if (!document.hidden && !pausedByVisitor) video!.play().catch(() => undefined);
+      }, CALM.checkMs);
+    }
 
     function sync() {
-      if (!onScreen) video!.pause();
-      // Refused in battery saving modes, which leaves the poster.
-      else if (!document.hidden && !pausedByVisitor) video!.play().catch(() => undefined);
+      window.clearTimeout(waiting);
+      if (onScreen) playOnceCalm();
+      else video!.pause();
     }
     const onPause = () => { if (onScreen && !document.hidden) pausedByVisitor = true; };
     const onPlay = () => { pausedByVisitor = false; };
@@ -35,6 +48,7 @@ export function useAutoplay(ref: RefObject<HTMLVideoElement | null>) {
     video.addEventListener("play", onPlay);
     document.addEventListener("visibilitychange", sync);
     return () => {
+      window.clearTimeout(waiting);
       view.disconnect();
       video.removeEventListener("pause", onPause);
       video.removeEventListener("play", onPlay);

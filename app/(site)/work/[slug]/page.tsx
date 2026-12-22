@@ -52,7 +52,7 @@ export default async function WorkPage({ params }: Params) {
                   <ProjectVideo video={item} cover={index === 0 ? project.slug : undefined} />
                 ) : (
                   <div className={styles.photo} data-photo="" data-reveal={index === 0 ? undefined : ""}>
-                    <Portrait photo={item} cover={index === 0 ? project.slug : undefined} priority={index === 0} natural />
+                    <Portrait photo={item} sizes="(max-width: 860px) 100vw, 61vw" quality={85} cover={index === 0 ? project.slug : undefined} priority={index === 0} natural />
                   </div>
                 )}
               </figure>

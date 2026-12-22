@@ -8,6 +8,6 @@ const MOTION_STRENGTH = 0.6;
 
 export function PhotoStream({ className, children }: { className?: string; children: ReactNode }) {
   const stream = useRef<HTMLDivElement>(null);
-  usePhotoMotion(stream, MOTION_STRENGTH);
+  usePhotoMotion(stream, { strength: MOTION_STRENGTH });
   return <div ref={stream} className={className}>{children}</div>;
 }

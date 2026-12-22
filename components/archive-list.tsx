@@ -48,7 +48,7 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
                     <Fields project={project} />
                   </button>
                   <div id={photoId} className={styles.photo} hidden={!open}>
-                    {open && <Portrait photo={project.cover} />}
+                    {open && <Portrait photo={project.cover} sizes="360px" />}
                   </div>
                 </>
               )}
@@ -57,7 +57,7 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
         })}
       </ul>
       <div className={styles.preview} aria-hidden="true" data-visible={preview !== null} style={previewStyle}>
-        {preview && <Portrait photo={preview.cover} cover={preview.slug} />}
+        {preview && <Portrait photo={preview.cover} sizes="300px" cover={preview.slug} />}
       </div>
     </div>
   );

@@ -9,6 +9,11 @@ const localAddresses = Object.values(networkInterfaces())
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: localAddresses,
+  images: {
+    // Photos the site itself serves, resized to the width they are shown at.
+    localPatterns: ["/media/**", "/projects/**", "/about/**"].map((pathname) => ({ pathname, search: "" })),
+    qualities: [75, 85],
+  },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },

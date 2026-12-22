@@ -10,11 +10,13 @@ import styles from "./cover-gallery.module.css";
 
 const COLUMNS = 4;
 const COLUMN_DELAY_MS = 70;
+/** Photos wait this long after the page starts, so the big name behind them opens first. */
+const OPENING_MS = 950;
 
 export function CoverGallery({ projects, repeats }: { projects: PublicProject[]; repeats: number }) {
   const covers = Array.from({ length: repeats }, () => projects).flat();
   const rail = useRef<HTMLUListElement>(null);
-  usePhotoMotion(rail);
+  usePhotoMotion(rail, { openingMs: OPENING_MS });
 
   function onOpen(event: MouseEvent<HTMLAnchorElement>, index: number) {
     if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -46,7 +48,7 @@ export function CoverGallery({ projects, repeats }: { projects: PublicProject[];
                 data-project-cover={project.coverVideo ? project.slug : undefined}
                 style={{ "--reveal-delay": `${(index % COLUMNS) * COLUMN_DELAY_MS}ms` } as CSSProperties}
               >
-                <Portrait photo={project.cover} cover={project.coverVideo ? undefined : project.slug} priority={index < COLUMNS} />
+                <Portrait photo={project.cover} sizes="(max-width: 760px) 45vw, 18vw" cover={project.coverVideo ? undefined : project.slug} priority={index < COLUMNS} />
                 {project.coverVideo && <CoverVideo src={project.coverVideo} position={project.cover.position} />}
               </div>
               <div className={styles.caption}>

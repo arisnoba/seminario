@@ -1,8 +1,10 @@
 /**
  * Opens each `[data-reveal]` photo once it is both on screen and decoded, so the wipe
  * (styled in globals.css) covers the loading time instead of following it.
+ * None opens before `openingMs` has passed; later ones open without that wait.
  */
-export function attachReveal(root: HTMLElement) {
+export function attachReveal(root: HTMLElement, openingMs = 0) {
+  const opensAt = performance.now() + openingMs;
   const photos = [...root.querySelectorAll<HTMLElement>("[data-reveal]:not([data-revealed])")];
   // The clipped photo itself has no visible area to observe, so its parent stands in.
   const byParent = new Map(photos.map((photo) => [photo.parentElement as Element, photo]));
@@ -12,6 +14,8 @@ export function attachReveal(root: HTMLElement) {
   function open(parent: Element) {
     const photo = byParent.get(parent);
     if (!photo || !onScreen.has(parent) || !ready.has(parent)) return;
+    const wait = Math.max(0, opensAt - performance.now());
+    if (wait > 0) photo.style.transitionDelay = `calc(var(--reveal-delay, 0ms) + ${Math.round(wait)}ms)`;
     photo.dataset.revealed = "";
     view.unobserve(parent);
   }

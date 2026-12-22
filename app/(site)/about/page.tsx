@@ -19,7 +19,7 @@ export default async function AboutPage() {
         <h1>About</h1>
         <div className={styles.layout}>
           <div className={styles.portrait}>
-            <Portrait photo={about.portrait} priority natural />
+            <Portrait photo={about.portrait} sizes="(max-width: 860px) 100vw, 31vw" quality={85} priority natural />
           </div>
           <div className={styles.text}>
             <p className={styles.intro}>{about.intro}</p>

@@ -104,6 +104,19 @@ const coverTransitions = `
     video.currentTime = state.at;
   }
 
+  // Each page asks for the photo at its own size. Until that one arrives, the one just seen stands in.
+  const seenPhoto = (cover) => {
+    const image = cover.querySelector('img');
+    return image?.complete && image.naturalWidth ? image.currentSrc : undefined;
+  };
+
+  function standIn(cover, src) {
+    const image = cover.querySelector('img');
+    if (!image || !src || (image.complete && image.naturalWidth)) return;
+    image.style.background = 'url("' + CSS.escape(src) + '") ' + getComputedStyle(image).objectPosition + ' / cover';
+    image.addEventListener('load', () => { image.style.background = ''; }, { once: true });
+  }
+
   // Safari versions with cross-document transitions but no Navigation API
   // can take their destination from the clicked link and a one-time handoff.
   document.addEventListener('click', (event) => {
@@ -122,7 +135,7 @@ const coverTransitions = `
     const cover = prepare(event.viewTransition, scene(from, to));
     if (!cover) return;
     try {
-      sessionStorage.setItem(handoffKey, JSON.stringify({ from, to, time: Date.now(), video: readVideo(cover) }));
+      sessionStorage.setItem(handoffKey, JSON.stringify({ from, to, time: Date.now(), video: readVideo(cover), photo: seenPhoto(cover) }));
     } catch { /* Navigation still works with browser storage disabled. */ }
   });
 
@@ -139,11 +152,14 @@ const coverTransitions = `
     const from = sameOriginPath(window.navigation?.activation?.from?.url) ?? handoff?.from;
     const match = scene(from, location.pathname);
     if (match?.direction === 'return') {
-      seen.replaceSync('[data-cover-rail] [data-reveal]{clip-path:none!important;transform:none!important;transition:none!important}');
+      seen.replaceSync('[data-cover-rail] [data-reveal]{clip-path:none!important;transform:none!important;transition:none!important}h1{animation:none!important}');
       restoreGallery();
     }
     const cover = prepare(event.viewTransition, match);
-    if (cover) resumeVideo(cover, handoff?.video);
+    if (cover) {
+      resumeVideo(cover, handoff?.video);
+      standIn(cover, handoff?.photo);
+    }
   });
 })();
 `;

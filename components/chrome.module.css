@@ -79,6 +79,17 @@
   pointer-events: none;
 }
 
+/* Opens like the photos (globals.css), which gives the first of them time to arrive. */
+@media (prefers-reduced-motion: no-preference) {
+  .title { animation: open-title 1s cubic-bezier(.76, 0, .24, 1) backwards; }
+}
+
+/* The letters reach past their line box, so the open end is wider than it. */
+@keyframes open-title {
+  from { clip-path: inset(-15% -5% 115%); transform: translateY(100px); }
+  to { clip-path: inset(-15% -5%); transform: none; }
+}
+
 .wordmark { padding-block: 10px; font-size: 26px; line-height: 1; }
 
 .footer {
