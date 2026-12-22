@@ -1,0 +1,71 @@
+"use client";
+
+import { useState, type CSSProperties, type MouseEvent } from "react";
+import { projectHref } from "@/data/projects";
+import type { PublicProject } from "@/lib/public-project";
+import { Portrait } from "./portrait";
+import styles from "./archive-list.module.css";
+
+export function ArchiveList({ projects }: { projects: PublicProject[] }) {
+  const [hovered, setHovered] = useState<PublicProject | null>(null);
+  const [opened, setOpened] = useState<string | null>(null);
+  const [cursor, setCursor] = useState({ x: 0, y: 0 });
+
+  function onMove(event: MouseEvent<HTMLLIElement>) {
+    setCursor({ x: event.clientX, y: event.clientY });
+  }
+
+  const previewStyle = { "--preview-x": `${cursor.x}px`, "--preview-y": `${cursor.y}px` } as CSSProperties;
+  // An opened row already shows its photo.
+  const preview = hovered && hovered.slug !== opened ? hovered : null;
+
+  return (
+    <div className={styles.wrap}>
+      <ul className={styles.list}>
+        {projects.map((project) => {
+          const open = opened === project.slug;
+          const photoId = `archive-photo-${project.slug}`;
+          return (
+            <li
+              key={project.slug}
+              className={styles.row}
+              onMouseEnter={() => setHovered(project)}
+              onMouseMove={onMove}
+              onMouseLeave={() => setHovered((current) => (current === project ? null : current))}
+            >
+              {project.hasPage ? (
+                <a href={projectHref(project.slug)} className={styles.line}><Fields project={project} /></a>
+              ) : (
+                <>
+                  {/* No detail page to go to. Without a hover, on touch or by keyboard, this shows the photo. */}
+                  <button
+                    type="button"
+                    className={styles.line}
+                    aria-expanded={open}
+                    aria-controls={photoId}
+                    onClick={() => setOpened(open ? null : project.slug)}
+                  >
+                    <Fields project={project} />
+                  </button>
+                  <div id={photoId} className={styles.photo} hidden={!open}>
+                    {open && <Portrait photo={project.cover} />}
+                  </div>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <div className={styles.preview} aria-hidden="true" data-visible={preview !== null} style={previewStyle}>
+        {preview && <Portrait photo={preview.cover} cover={preview.slug} />}
+      </div>
+    </div>
+  );
+}
+
+function Fields({ project }: { project: PublicProject }) {
+  const fields = [["Artist", project.artist], ["Project", project.title], ["Type", project.type], ["Year", project.year]];
+  return fields.map(([label, value]) => (
+    <span key={label} className={styles.field}><span className={styles.label}>{label}</span> {value}</span>
+  ));
+}

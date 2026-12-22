@@ -1,0 +1,12 @@
+.archive { margin: clamp(56px, 8vw, 140px) var(--edge) clamp(80px, 10vw, 180px); }
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: clamp(48px, 6vw, 104px);
+}
+
+.heading h1 { font-size: 18px; font-weight: 500; line-height: 1.3; }
+.heading p { font-size: 13px; color: var(--muted); }

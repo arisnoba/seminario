@@ -1,43 +1,51 @@
-.masthead, .header, .footer {
-  margin-inline: var(--edge);
-}
-
-.bar {
+.header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 70px;
+  height: var(--header);
+  padding-inline: var(--edge);
 }
 
-.header .bar { border-bottom: 1px solid var(--ink); }
+/* Named one by one: a transition name on the header itself would cut the blur off
+   from the photos behind it. */
+.wordmark { view-transition-name: site-wordmark; }
+.nav { view-transition-name: site-nav; }
 
-.masthead .bar {
-  min-height: 62px;
+/* Clear glass: bands of blur, each stronger than the one below and overlapping it, so
+   photos dissolve toward the top of the screen with no tint and no edge. The menu stays
+   readable by changing ink instead (lib/header-ink.ts). */
+.blur {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 80px;
+  pointer-events: none;
 }
 
-.role {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
+.blur span {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(var(--radius));
+  mask-image: linear-gradient(to top, var(--band));
 }
 
-.role span {
-  width: 7px;
-  height: 7px;
-  background: var(--accent);
-  border-radius: 50%;
-}
+.blur span:nth-child(1) { --radius: 2.9px; --band: transparent 0%, #000 16.7%, #000 33.3%, transparent 50%; }
+.blur span:nth-child(2) { --radius: 5.1px; --band: transparent 16.7%, #000 33.3%, #000 50%, transparent 66.7%; }
+.blur span:nth-child(3) { --radius: 8px; --band: transparent 33.3%, #000 50%, #000 66.7%, transparent 83.3%; }
+.blur span:nth-child(4) { --radius: 10.9px; --band: transparent 50%, #000 66.7%, #000 83.3%, transparent 100%; }
+.blur span:nth-child(5) { --radius: 13.1px; --band: transparent 66.7%, #000 83.3%, #000 100%; }
+.blur span:nth-child(6) { --radius: 14px; --band: transparent 83.3%, #000 100%; }
 
 .nav {
   display: flex;
   align-items: center;
   gap: clamp(19px, 3vw, 46px);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav a {
@@ -47,13 +55,16 @@
   gap: 5px;
 }
 
-.nav span { font-size: 14px; }
 .nav a:hover, .nav [aria-current], .footer a:hover { color: var(--accent); }
+
+.header a { transition: color 200ms ease, opacity 200ms ease; }
+.header a[data-ink="light"] { color: var(--paper); }
+.header a[data-ink="light"]:hover { opacity: .7; }
 
 .title, .wordmark {
   font-family: var(--display);
-  font-weight: 800;
-  letter-spacing: -.038em;
+  font-weight: 400;
+  letter-spacing: -.03em;
 }
 
 .title {
@@ -62,38 +73,30 @@
   inset: 50% 0 auto;
   width: fit-content;
   margin-inline: auto;
-  font-size: min(24vw, 380px);
+  font-size: min(21.2vw, 380px);
   line-height: .82;
   translate: 0 -50%;
   pointer-events: none;
 }
 
-.wordmark { font-size: 32px; line-height: 1; }
+.wordmark { padding-block: 10px; font-size: 26px; line-height: 1; }
 
 .footer {
   display: flex;
   gap: 13px 24px;
   flex-wrap: wrap;
   align-items: center;
-  padding: 19px 0 24px;
-  border-top: 1px solid var(--line);
+  margin-inline: var(--edge);
+  padding: 48px 0 28px;
   color: var(--muted);
   font-size: 11px;
 }
 
-.footer a:first-child { font-weight: 600; }
+.footer a:first-child { font-weight: 500; }
 .footer p span { margin-inline: 3px; }
 .footerContact { margin-left: auto; }
 
 @media (max-width: 760px) {
-  .bar { min-height: 60px; }
-  .masthead .bar {
-    min-height: 58px;
-  }
-  .title {
-    font-size: 25vw;
-    line-height: .86;
-  }
   .footer { font-size: 10px; }
   .footerContact { display: none; }
 }

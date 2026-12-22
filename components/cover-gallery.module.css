@@ -1,8 +1,9 @@
 .gallery {
   position: relative;
   z-index: 1;
-  padding-block: clamp(15px, 3vh, 33px) 32px;
-  margin-inline: var(--edge);
+  /* Holds the scroll stretch, and the lowered columns' overhang, inside the page. */
+  overflow-y: clip;
+  padding: clamp(15px, 1vw, 40px) var(--edge) calc(var(--column) * .5);
 }
 
 .empty {
@@ -13,113 +14,54 @@
 
 .rail {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(10px, 1.35vw, 22px);
-  row-gap: clamp(22px, 5.2vh, 66px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: calc(var(--column) * .36) calc(var(--column) * .5);
   align-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.slide {
-  grid-column: span 3;
-  width: min(100%, 22vw, 305px);
-  min-width: 0;
+.slide { min-width: 0; }
+
+/* Every other column hangs lower; the negative margin keeps the rows' pitch even. */
+.slide:nth-child(even) {
+  margin-block: calc(var(--column) * .3) calc(var(--column) * -.3);
 }
 
-.slide a {
-  display: block;
-  cursor: zoom-in;
-}
+.slide a { display: block; }
 
 .frame {
   position: relative;
+  z-index: 1;
   overflow: hidden;
 }
 
-.filters {
-  position: absolute;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-}
-
-.optics { display: none; }
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .optics {
-    display: block;
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 260ms cubic-bezier(.25, .7, .3, 1);
-  }
-
-  .optics picture {
-    filter: url(#seminario-cover-optics);
-  }
-
-  .frame:hover .optics { opacity: 1; }
-
-  :global(html:active-view-transition-type(cover)) .frame .optics {
-    opacity: 0;
-    transition: none;
-  }
-}
-
 .caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.35;
-  text-align: right;
-}
-
-.number, .artist, .project {
   width: fit-content;
-  padding: 2px 3px;
+  padding: 6px 8px 4px 0;
   background: var(--paper);
+  font-size: 12px;
+  line-height: 1.35;
 }
 
-.number, .artist {
-  font-size: 9px;
-  letter-spacing: .08em;
-  font-weight: 600;
-  text-transform: uppercase;
-}
+.artist, .project { display: block; }
+.project { color: var(--muted); }
 
-.artist, .project { display: block; margin-left: auto; }
-.slide[data-active="true"] .number { color: var(--accent); }
-
+/* Captions would sit on top of the big name, so they wait for the pointer. */
 @media (hover: hover) {
-  .slide a:hover .artist, .slide a:focus-visible .artist { color: var(--accent); }
-}
-
-@media (min-width: 761px) {
-  .slide:nth-child(6n + 1) { grid-column: 2 / 5; }
-  .slide:nth-child(6n + 2) { grid-column: 6 / 9; margin-top: 23px; width: min(78%, 221px); }
-  .slide:nth-child(6n + 3) { grid-column: 10 / 13; width: min(88%, 251px); }
-  .slide:nth-child(6n + 4) { grid-column: 1 / 4; width: min(83%, 241px); }
-  .slide:nth-child(6n + 5) { grid-column: 5 / 8; margin-top: 20px; width: min(80%, 229px); }
-  .slide:nth-child(6n + 6) { grid-column: 9 / 12; margin-top: 10px; width: min(85%, 246px); }
+  .caption { opacity: 0; transition: opacity 250ms ease; }
+  .slide a:hover .caption, .slide a:focus-visible .caption { opacity: 1; }
 }
 
 @media (max-width: 760px) {
-  .gallery { padding-top: 20px; }
   .rail {
-    --opening-gap: clamp(0px, calc(50svh - 62.5vw - 87px), 120px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 14px;
+    gap: 32px 20px;
+    /* Opens the space between the first two rows so the name shows through it. */
+    --opening-gap: clamp(0px, calc(50svh - 51.5vw - 98px), 180px);
   }
-  .slide { grid-column: auto; width: 100%; }
-  .slide:nth-child(4n + 2) { width: 82%; justify-self: end; margin-top: 38px; }
-  .slide:nth-child(4n + 3) { width: 87%; margin-top: 24px; }
-  .slide:nth-child(3) { margin-top: calc(24px + var(--opening-gap)); }
-  .slide:nth-child(4) { margin-top: var(--opening-gap); }
-  .caption { gap: 4px; }
+
+  .slide:nth-child(3) { margin-top: var(--opening-gap); }
+  .slide:nth-child(4) { margin-top: calc(var(--opening-gap) + var(--column) * .3); }
 }

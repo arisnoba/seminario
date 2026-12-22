@@ -1,0 +1,7 @@
+.video {
+  display: block;
+  width: 100%;
+  /* Keeps the controls of a vertical video on screen. */
+  max-height: calc(100svh - var(--header));
+  background: var(--ink);
+}

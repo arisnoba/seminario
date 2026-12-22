@@ -1,0 +1,62 @@
+import { stillOf } from "./admin/project-rules.ts";
+import type { AdminProject, MediaItem } from "./admin/types";
+
+export type Photo = { src: string; alt: string; position?: string };
+
+export type PublicMedia =
+  | ({ id: string; kind: "image" } & Photo)
+  | { id: string; kind: "video"; src: string; alt: string; poster: string | null; width?: number; height?: number };
+
+/** What visitors get to see of a project. */
+export type PublicProject = {
+  slug: string;
+  artist: string;
+  title: string;
+  year: string;
+  type: string;
+  /** Shown on the home page, with a detail page. Otherwise it is only a line in the Archive. */
+  hasPage: boolean;
+  cover: Photo;
+  // For the detail page. Empty without one, so unpublished details stay out of the Archive's HTML.
+  client: string;
+  role: string;
+  credits: string;
+  instagramUrl: string;
+  media: PublicMedia[];
+};
+
+const positionOf = ({ focus }: MediaItem) => `${focus.x}% ${focus.y}%`;
+
+export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
+  return projects.flatMap((project) => {
+    const [first] = project.media;
+    const still = first && stillOf(first);
+    if (project.visibility === "hidden" || !still) return [];
+
+    const artist = project.artist.trim();
+    const title = project.title.trim();
+    const altOf = (item: MediaItem) => item.alt.trim() || `${artist} — ${title}`;
+    const hasPage = project.visibility === "home";
+    return {
+      slug: project.slug,
+      artist,
+      title,
+      year: project.year.trim(),
+      type: project.type,
+      hasPage,
+      cover: { src: still, alt: altOf(first), position: positionOf(first) },
+      client: hasPage ? project.client.trim() : "",
+      role: hasPage ? project.role.trim() : "",
+      credits: hasPage ? project.credits : "",
+      instagramUrl: hasPage ? project.instagramUrl.trim() : "",
+      media: hasPage ? project.media.map((item) => toPublicMedia(item, altOf(item))) : [],
+    };
+  });
+}
+
+function toPublicMedia(item: MediaItem, alt: string): PublicMedia {
+  const { id, src, poster, width, height } = item;
+  return item.kind === "video"
+    ? { id, kind: "video", src, alt, poster, width, height }
+    : { id, kind: "image", src, alt, position: positionOf(item) };
+}

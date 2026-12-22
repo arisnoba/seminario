@@ -1,0 +1,153 @@
+import { randomUUID } from "node:crypto";
+import { createWriteStream } from "node:fs";
+import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import type { ReadableStream } from "node:stream/web";
+import { MAX_FILE_BYTES } from "@/lib/admin/limits";
+import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
+import { seedProjects } from "@/lib/admin/seed";
+import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
+
+// Stand-in for the remote database and file storage: a folder next to the code, kept out of git.
+const DATA_DIR = path.join(process.cwd(), ".data");
+const CONTENT_FILE = path.join(DATA_DIR, "content.json");
+const FILES_DIR = path.join(DATA_DIR, "files");
+const MEDIA_URL = "/media/";
+const FILE_NAME = /^[\w-]+\.(jpg|mp4)$/;
+
+const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "video/mp4": "mp4" };
+const CONTENT_TYPES: Record<string, string> = { jpg: "image/jpeg", mp4: "video/mp4" };
+
+/** A request the store refuses. The message is safe to send back. */
+export class ContentError extends Error {
+  constructor(readonly status: number, message: string) {
+    super(message);
+  }
+}
+
+/** All projects in display order, plus unsaved drafts. */
+export async function readContent(): Promise<AdminContent> {
+  try {
+    return JSON.parse(await readFile(CONTENT_FILE, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return { projects: seedProjects(), drafts: [] };
+  }
+}
+
+// Route bundles each get their own copy of this module, so the queue lives on globalThis.
+const shared = globalThis as typeof globalThis & { contentQueue?: Promise<unknown> };
+
+/** Applies one change at a time, then deletes the files it left without a reference. */
+function change(edit: (content: AdminContent) => AdminContent): Promise<void> {
+  const run = (shared.contentQueue ?? Promise.resolve()).catch(() => undefined).then(async () => {
+    const before = await readContent();
+    const after = edit(before);
+    await mkdir(DATA_DIR, { recursive: true });
+    // Renaming is atomic: a crash cannot leave half a file.
+    const temporary = `${CONTENT_FILE}.${randomUUID()}`;
+    await writeFile(temporary, JSON.stringify(after, null, 2));
+    await rename(temporary, CONTENT_FILE);
+
+    const used = new Set(filesOf(after));
+    const dropped = filesOf(before).filter((src) => !used.has(src));
+    await Promise.all(dropped.map((src) => rm(path.join(FILES_DIR, src.slice(MEDIA_URL.length)), { force: true })));
+  });
+  shared.contentQueue = run;
+  return run;
+}
+
+const filesOf = ({ projects, drafts }: AdminContent) =>
+  [...projects, ...drafts]
+    .flatMap(({ media }) => media.flatMap(({ src, poster }) => [src, poster ?? ""]))
+    .filter((src) => src.startsWith(MEDIA_URL) && FILE_NAME.test(src.slice(MEDIA_URL.length)));
+
+const without = (projects: AdminProject[], id: string) => projects.filter((project) => project.id !== id);
+
+function assertComplete(project: AdminProject) {
+  const [problem] = Object.values(validateProject(project));
+  if (problem) throw new ContentError(422, problem);
+}
+
+/** New projects go to the top. Saving ends the draft. */
+export function saveProject(project: AdminProject) {
+  assertComplete(project);
+  return change(({ projects, drafts }) => {
+    const existing = projects.find(({ id }) => id === project.id);
+    // The address is decided here, once, whatever the browser sends.
+    const taken = without(projects, project.id).map(({ slug }) => slug);
+    const saved = { ...project, slug: existing?.slug || uniqueSlug(project, project.id, taken) };
+    return {
+      projects: existing ? projects.map((item) => (item.id === saved.id ? saved : item)) : [saved, ...projects],
+      drafts: without(drafts, project.id),
+    };
+  });
+}
+
+/** Leaves the other edits of an open draft unsaved. */
+export function setVisibility(id: string, visibility: Visibility) {
+  return change((content) => {
+    const set = (items: AdminProject[]) => items.map((item) => (item.id === id ? { ...item, visibility } : item));
+    const project = content.projects.find((item) => item.id === id);
+    if (!project) throw new ContentError(404, "프로젝트를 찾을 수 없어요.");
+    assertComplete({ ...project, visibility });
+    return { projects: set(content.projects), drafts: set(content.drafts) };
+  });
+}
+
+export const removeProject = (id: string) =>
+  change(({ projects, drafts }) => ({ projects: without(projects, id), drafts: without(drafts, id) }));
+
+/** Projects missing from `ids`, added meanwhile on another device, stay on top. */
+export const reorderProjects = (ids: string[]) =>
+  change(({ projects, drafts }) => {
+    const byId = new Map(projects.map((project) => [project.id, project]));
+    const listed = new Set(ids);
+    return {
+      projects: [...projects.filter(({ id }) => !listed.has(id)), ...[...listed].flatMap((id) => byId.get(id) ?? [])],
+      drafts,
+    };
+  });
+
+export const saveDraft = (draft: AdminProject) =>
+  change(({ projects, drafts }) => ({ projects, drafts: [draft, ...without(drafts, draft.id)] }));
+
+export const removeDraft = (id: string) =>
+  change(({ projects, drafts }) => ({ projects, drafts: without(drafts, id) }));
+
+/** Stores an upload as it arrives and returns its URL. */
+export async function storeFile(type: string | null, body: ReadableStream | null): Promise<string> {
+  const extension = EXTENSIONS[type ?? ""];
+  if (!extension || !body) throw new ContentError(415, "JPG와 MP4만 올릴 수 있어요.");
+  const name = `${randomUUID()}.${extension}`;
+  const target = path.join(FILES_DIR, name);
+  await mkdir(FILES_DIR, { recursive: true });
+  let size = 0;
+  const limit = new Transform({
+    transform(chunk: Buffer, _encoding, done) {
+      size += chunk.length;
+      if (size > MAX_FILE_BYTES) done(new ContentError(413, "파일이 너무 커요."));
+      else done(null, chunk);
+    },
+  });
+  try {
+    await pipeline(Readable.fromWeb(body), limit, createWriteStream(target));
+  } catch (error) {
+    await rm(target, { force: true });
+    throw error;
+  }
+  return `${MEDIA_URL}${name}`;
+}
+
+export async function findFile(name: string) {
+  const extension = FILE_NAME.exec(name)?.[1];
+  if (!extension) return null;
+  const file = path.join(FILES_DIR, name);
+  try {
+    return { file, size: (await stat(file)).size, type: CONTENT_TYPES[extension] };
+  } catch {
+    return null;
+  }
+}

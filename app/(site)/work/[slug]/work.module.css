@@ -1,0 +1,96 @@
+.work { margin: clamp(15px, 1vw, 40px) var(--edge) clamp(80px, 10vw, 180px); }
+
+.railFoot a:hover { color: var(--accent); }
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 4vw;
+  align-items: start;
+  /* Holds the scroll stretch inside the page. Unlike hidden, clip keeps the rail sticky. */
+  overflow-y: clip;
+}
+
+.stream { display: grid; gap: 24px; }
+.stream figure:first-child picture { aspect-ratio: 4 / 5; }
+.photo { position: relative; overflow: hidden; }
+
+/* Rests on the bottom of the screen beside the much taller photo column. */
+.rail {
+  position: sticky;
+  bottom: 24px;
+  align-self: end;
+}
+
+.meta dt, .creditsHeading {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.title, .meta dd {
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.title h1 { font: inherit; }
+.title p { color: var(--muted); }
+
+.meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px;
+  margin-top: 32px;
+}
+
+.meta div:last-child { grid-column: 1 / -1; }
+
+.creditsHeading { margin: 56px 0 10px; }
+
+.credits { display: grid; gap: 18px; }
+.credits dl { display: grid; gap: 5px; }
+
+.credits div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 24px;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.credits .note { grid-template-columns: minmax(0, 1fr); }
+.credits dd { overflow-wrap: anywhere; }
+.credits dt { color: var(--muted); }
+
+.credits a {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.credits a:hover { color: var(--accent); }
+
+.railFoot {
+  display: grid;
+  justify-items: start;
+  margin-top: 40px;
+  font-size: 13px;
+}
+
+.railFoot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 500;
+}
+
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .rail { position: static; align-self: auto; }
+  .stream { gap: 12px; margin-inline: calc(9px - var(--edge)); }
+}

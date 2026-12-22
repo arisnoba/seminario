@@ -14,7 +14,3 @@
   object-fit: cover;
   object-position: var(--photo-position);
 }
-
-@media (max-width: 760px) {
-  .portrait img { object-position: var(--photo-mobile-position); }
-}

@@ -2,7 +2,6 @@ export type Photo = {
   src: string;
   alt: string;
   position?: string;
-  mobilePosition?: string;
 };
 
 /** One billing line in the credits rail, e.g. "Photography — Juno Herrera". */
@@ -25,7 +24,6 @@ export type Project = {
   /** Full billing block, ordered the way it would print. */
   credits: Credit[];
   cover: Photo;
-  mobileCover?: Omit<Photo, "alt">;
   silhouette: Photo;
   texture: Photo;
   instagramUrl: string | null;
@@ -33,13 +31,12 @@ export type Project = {
 
 export const site = {
   name: "SEMINARIO",
-  role: "Hair Stylist",
   email: "studio@seminario.example",
   prototype: true,
-  coverPreviewRepeats: 3,
+  coverPreviewRepeats: 4,
 };
 
-// Array order controls the Index and the featured covers on the home page.
+// Sample content, shown until something is saved in the admin.
 export const projects: Project[] = [
   {
     slug: "wet-look",
@@ -71,7 +68,6 @@ export const projects: Project[] = [
       src: "/projects/wet-look/cover.webp",
       alt: "Mira Venn with a wet, piecey black bob against an olive backdrop",
       position: "50% 35%",
-      mobilePosition: "50% 25%",
     },
     silhouette: {
       src: "/projects/wet-look/silhouette.webp",
