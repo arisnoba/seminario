@@ -30,13 +30,14 @@ function followScroll(step: Step, paint: (state: StretchState) => void) {
   };
 }
 
-function apply(element: HTMLElement, { settled, scale }: StretchState, origin: string) {
+function apply(element: HTMLElement, { settled, scale: full }: StretchState, origin: string, strength = 1) {
+  const scale = 1 + (full - 1) * strength;
   element.style.transformOrigin = settled ? "" : `50% ${origin}`;
   element.style.transform = settled ? "" : `scaleY(${scale.toFixed(5)})`;
 }
 
 /** Stretches `wall` as one sheet. Its parent should clip vertical overflow. */
-function stretchWall(wall: HTMLElement) {
+function stretchWall(wall: HTMLElement, strength: number) {
   let top = 0;
   let height = 0;
 
@@ -53,7 +54,7 @@ function stretchWall(wall: HTMLElement) {
   resize.observe(document.body);
   const stop = followScroll(
     (state, now, y) => stepStretch(state, { now, y, top, height, viewport: window.innerHeight }),
-    (state) => apply(wall, state, `${state.origin.toFixed(1)}px`),
+    (state) => apply(wall, state, `${state.origin.toFixed(1)}px`, strength),
   );
   return () => {
     resize.disconnect();
@@ -62,7 +63,7 @@ function stretchWall(wall: HTMLElement) {
 }
 
 /** Stretches each photo inside its frame, which stays put and clips it. */
-function stretchPhotos(root: HTMLElement) {
+function stretchPhotos(root: HTMLElement, strength: number) {
   // A moving cover lies over its still, so both stretch.
   const near = new Set<HTMLElement>();
   const view = new IntersectionObserver((entries) => {
@@ -78,7 +79,7 @@ function stretchPhotos(root: HTMLElement) {
 
   const stop = followScroll(
     (state, now, y) => stepPhotoStretch(state, { now, y }),
-    (state) => near.forEach((photo) => apply(photo, state, `${(state.origin * 100).toFixed(2)}%`)),
+    (state) => near.forEach((photo) => apply(photo, state, `${(state.origin * 100).toFixed(2)}%`, strength)),
   );
   return () => {
     view.disconnect();
@@ -90,6 +91,6 @@ function stretchPhotos(root: HTMLElement) {
  * Stretches photos with scroll speed. A finger holds the page directly, so moving the whole
  * wall under it feels loose; touch screens keep the layout still and stretch only the photos.
  */
-export function attachStretch(wall: HTMLElement) {
-  return window.matchMedia("(pointer: coarse)").matches ? stretchPhotos(wall) : stretchWall(wall);
+export function attachStretch(wall: HTMLElement, strength: number) {
+  return window.matchMedia("(pointer: coarse)").matches ? stretchPhotos(wall, strength) : stretchWall(wall, strength);
 }

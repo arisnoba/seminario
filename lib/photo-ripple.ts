@@ -39,12 +39,12 @@ const PHOTO = `#version 300 es
 precision highp float;
 uniform sampler2D photo, flowMap;
 uniform vec2 crop, offset;
-uniform float idleSplit;
+uniform float idleSplit, intensity;
 in vec2 v;
 out vec4 color;
 vec3 pick(vec2 uv) { return texture(photo, clamp(uv, 0., 1.) * crop + offset).rgb; }
 void main() {
-  vec2 flow = texture(flowMap, v).xy * ${RIPPLE.intensity.toFixed(2)};
+  vec2 flow = texture(flowMap, v).xy * intensity;
   vec2 uv = v - flow * ${RIPPLE.bend};
   vec2 split = flow * ${RIPPLE.split} + vec2(idleSplit, 0);
   color = vec4(pick(uv + split).r, pick(uv).g, pick(uv - split).b, 1);
@@ -116,7 +116,8 @@ function coverCrop(image: Source) {
 }
 
 /** One canvas and WebGL context, moved to whichever photo is hovered. Null when unsupported. */
-function createRenderer() {
+function createRenderer(strength: number) {
+  const intensity = RIPPLE.intensity * strength;
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   canvas.dataset.ripple = "";
@@ -199,7 +200,7 @@ function createRenderer() {
     const speed = Math.hypot(velocity.x, velocity.y);
     if (speed > RIPPLE.maxSpeed) velocity = mixPoint(ZERO, velocity, RIPPLE.maxSpeed / speed);
     pointer = mixPoint(pointer, cursor, ease(0.35));
-    idleSplit = mix(idleSplit, hovering ? RIPPLE.intensity / host.clientWidth : 0, ease(0.06));
+    idleSplit = mix(idleSplit, hovering ? intensity / host.clientWidth : 0, ease(0.06));
 
     gl.useProgram(flow.program);
     gl.bindFramebuffer(gl.FRAMEBUFFER, write.framebuffer);
@@ -228,6 +229,7 @@ function createRenderer() {
     gl.uniform2f(photo.at("crop"), view.crop.x, view.crop.y);
     gl.uniform2f(photo.at("offset"), view.offset.x, view.offset.y);
     gl.uniform1f(photo.at("idleSplit"), idleSplit);
+    gl.uniform1f(photo.at("intensity"), intensity);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.activeTexture(gl.TEXTURE0);
 
@@ -272,7 +274,7 @@ function createRenderer() {
 }
 
 /** Adds the ripple to every `[data-photo]` frame inside `root`. */
-export function attachRipple(root: HTMLElement) {
+export function attachRipple(root: HTMLElement, strength: number) {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return () => undefined;
   let renderer: ReturnType<typeof createRenderer> | undefined;
   const listeners = new AbortController();
@@ -286,7 +288,7 @@ export function attachRipple(root: HTMLElement) {
         renderer.dispose();
         renderer = undefined;
       }
-      if (renderer === undefined) renderer = createRenderer();
+      if (renderer === undefined) renderer = createRenderer(strength);
       return renderer;
     };
     photo.addEventListener("pointerenter", (event) => current()?.enter(photo, event), { signal });

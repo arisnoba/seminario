@@ -4,7 +4,7 @@
 - 레퍼런스: 홈 hannahmiles.com, 효과와 나머지 페이지 iamconorrafferty.com
 - 배경은 흰색만, 구분선 없이 여백으로 그룹핑, 큰 글자는 홈에만
 - 홈 배열: 같은 너비 4열, 짝수 열만 아래로 (높이 변주)
-- 스크롤 늘어남 25%(레퍼런스와 동일), hover 물결 1.5배 (`lib/stretch.ts`, `lib/photo-ripple.ts`)
+- 스크롤 늘어남 25%(레퍼런스와 동일), hover 물결 1.5배 (`lib/stretch.ts`, `lib/photo-ripple.ts`). 상세페이지는 둘 다 60% (`components/photo-stream.tsx`)
 - 터치 기기에서는 레이아웃을 고정하고 프레임 안의 사진만 늘린다. 레퍼런스 /vault의 휴대폰 방식과 수치 (`lib/photo-stretch.ts`)
 - 사진은 한 화면 앞에서 미리 받고, 디코딩이 끝나고 화면에 들어오면 열림 (`lib/photo-reveal.ts`)
 - 상단 메뉴는 모든 페이지에서 고정, 색 없는 블러 6겹(soiaa.com 수치), 글자는 뒤 사진 밝기에 따라 검정/흰색 (`lib/ink.ts`, `lib/header-ink.ts`). 홈도 왼쪽은 SEMINARIO 워드마크
