@@ -63,11 +63,16 @@
   align-items: center;
   justify-self: start;
   min-height: 44px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: clamp(18px, 1.56vw, 26px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
-.contact:hover { color: var(--accent); }
+.contact:hover { color: var(--ink); }
 
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 40px; }
