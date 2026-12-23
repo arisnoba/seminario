@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function WorkPage({ params }: Params) {
   const { slug } = await params;
   const project = await findProject(slug);
-  if (!project?.heading) notFound();
+  if (!project) notFound();
   const { heading } = project;
 
   const meta = [

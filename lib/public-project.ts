@@ -8,7 +8,7 @@ export type PublicMedia =
   | ({ id: string; kind: "image" } & Photo)
   | { id: string; kind: "video"; src: string; alt: string; poster: string | null; position?: string; width?: number; height?: number };
 
-/** The work leads, then the magazine or brand. The artist is listed below them. Any but `title` may be empty. */
+/** The work leads, then the magazine or brand, and the artist on its own. Any but `title` may be empty. */
 export type WorkHeading = { title: string; client: string; artist: string };
 
 /** What visitors get to see of a project. */
@@ -25,8 +25,8 @@ export type PublicProject = {
   cover: Photo;
   /** Plays over the cover on the home page when the first item is a video. */
   coverVideo: string | null;
-  /** What the detail page calls the work. Null without one. */
-  heading: WorkHeading | null;
+  /** What the detail page and the Archive call the work. */
+  heading: WorkHeading;
   // For the detail page. Empty without one, so unpublished details stay out of the Archive's HTML.
   client: string;
   role: string;
@@ -55,6 +55,7 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
     const title = project.title.trim();
     const altOf = (item: MediaItem) => item.alt.trim() || `${artist} — ${title || project.year.trim()}`;
     const hasPage = project.visibility === "home";
+    const heading = headingOf(project);
     return {
       slug: project.slug,
       artist,
@@ -64,7 +65,7 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
       hasPage,
       cover: { src: still, alt: altOf(first), position: positionOf(first) },
       coverVideo: hasPage && first.kind === "video" ? first.src : null,
-      heading: hasPage ? headingOf(project) : null,
+      heading: hasPage ? heading : { ...heading, client: "" },
       // Already the headline when there is no artist.
       client: hasPage && project.artist.trim() ? project.client.trim() : "",
       role: hasPage ? project.role.trim() : "",

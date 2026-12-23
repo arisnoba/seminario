@@ -68,8 +68,12 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
 }
 
 function Fields({ project }: { project: PublicProject }) {
-  const fields = [["Artist", project.artist], ["Project", project.title], ["Type", project.type], ["Year", project.year]];
+  const { title, artist } = project.heading;
+  const fields = [["Project", title], ["Artist", artist], ["Type", project.type], ["Year", project.year]];
+  // The cell stays without an artist, so the columns keep their places.
   return fields.map(([label, value]) => (
-    <span key={label} className={styles.field}><span className={styles.label}>{label}</span> {value}</span>
+    <span key={label} className={styles.field}>
+      {(value || label !== "Artist") && <><span className={styles.label}>{label}</span> {value}</>}
+    </span>
   ));
 }
