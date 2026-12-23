@@ -2,7 +2,7 @@
   --paper: #fff;
   --ink: #111;
   --muted: #6b6b6b;
-  --accent: #943c2d;
+  --accent: lab(57.1026% 64.2584 89.8886);
   --image-bg: #eee;
   --edge: clamp(20px, 2.8vw, 48px);
   --header: 62px;
@@ -47,7 +47,7 @@ img { display: block; max-width: 100%; }
 
 h1, h2, p, figure, dl, dd { margin: 0; }
 
-::selection { color: var(--paper); background: var(--accent); }
+::selection { color: var(--ink); background: var(--accent); }
 
 @media (max-width: 760px) {
   :root { --header: 58px; --column: 42vw; }

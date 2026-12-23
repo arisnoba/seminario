@@ -38,20 +38,21 @@
 }
 
 .caption {
-  width: fit-content;
-  padding: 6px 8px 4px 0;
-  background: var(--paper);
+  display: grid;
+  justify-items: start;
   font-size: 12px;
   line-height: 1.35;
 }
 
-.artist, .project { display: block; }
+/* Each line has its own background, as wide as its text. */
+.artist, .project { padding: 2px 8px 2px 0; background: var(--paper); }
 .project { color: var(--muted); }
 
 /* Captions would sit on top of the big name, so they wait for the pointer. */
 @media (hover: hover) {
   .caption { opacity: 0; transition: opacity 250ms ease; }
   .slide a:hover .caption, .slide a:focus-visible .caption { opacity: 1; }
+  .artist, .project { padding: 3px 8px; background: var(--accent); color: var(--ink); }
 }
 
 /* A pointer may already rest on a photo that has yet to open, so its caption waits for it. */
