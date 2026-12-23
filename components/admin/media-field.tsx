@@ -9,6 +9,7 @@ import { ACCEPTED_FILES, importFile, MediaError } from "@/lib/admin/media-files"
 import { moveItem, stillOf } from "@/lib/admin/project-rules";
 import { RepositoryError } from "@/lib/admin/repository";
 import type { MediaItem } from "@/lib/admin/types";
+import { pairMedia, togglePair } from "@/lib/media-pairs";
 import { cn } from "@/lib/utils";
 import { errorId } from "./form-field";
 import { MediaSheet } from "./media-sheet";
@@ -26,6 +27,11 @@ type Props = {
 export function MediaField({ media, hint, error, pending, onPendingChange, onChange }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
+  const pairs = pairMedia(media).filter((row) => row.length > 1);
+  const sideOf = (item: MediaItem) => {
+    const pair = pairs.find((row) => row.includes(item));
+    return pair && (pair[0] === item ? "left" : "right");
+  };
 
   async function addFiles(files: File[]) {
     onPendingChange((count) => count + files.length);
@@ -49,6 +55,7 @@ export function MediaField({ media, hint, error, pending, onPendingChange, onCha
       <div>
         <h2 className="font-medium">사진과 영상</h2>
         <p className="text-sm text-muted-foreground">{hint}</p>
+        <p className="text-sm text-muted-foreground">사진의 2열 버튼을 누르면 상세페이지에서 다음 장과 나란히 보여요.</p>
       </div>
 
       <DragDropProvider
@@ -61,7 +68,15 @@ export function MediaField({ media, hint, error, pending, onPendingChange, onCha
       >
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
           {media.map((item, index) => (
-            <MediaTile key={item.id} item={item} index={index} onOpen={() => setOpenId(item.id)} />
+            <MediaTile
+              key={item.id}
+              item={item}
+              index={index}
+              last={index === media.length - 1}
+              side={sideOf(item)}
+              onOpen={() => setOpenId(item.id)}
+              onTogglePair={() => onChange((items) => items.map((other) => (other.id === item.id ? togglePair(other) : other)))}
+            />
           ))}
           {Array.from({ length: pending }, (_, index) => (
             <li key={`pending-${index}`} className="flex aspect-4/5 items-center justify-center rounded-lg bg-muted">
@@ -118,7 +133,17 @@ export function MediaField({ media, hint, error, pending, onPendingChange, onCha
   );
 }
 
-function MediaTile({ item, index, onOpen }: { item: MediaItem; index: number; onOpen: () => void }) {
+type TileProps = {
+  item: MediaItem;
+  index: number;
+  last: boolean;
+  /** Its place in a pair, if it is in one. */
+  side: "left" | "right" | undefined;
+  onOpen: () => void;
+  onTogglePair: () => void;
+};
+
+function MediaTile({ item, index, last, side, onOpen, onTogglePair }: TileProps) {
   const { ref, handleRef, isDragging } = useSortable({ id: item.id, index });
   const label = `${index + 1}번째 ${item.kind === "video" ? "영상" : "사진"}`;
   return (
@@ -133,6 +158,30 @@ function MediaTile({ item, index, onOpen }: { item: MediaItem; index: number; on
       </button>
       {index === 0 && (
         <span className="pointer-events-none absolute top-1.5 left-1.5 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-medium text-white">대표</span>
+      )}
+      {/* The second of a pair follows the first, and the last one has nothing to pair with. */}
+      {(side || !last) && (
+        <button
+          type="button"
+          onClick={onTogglePair}
+          disabled={side === "right"}
+          aria-pressed={side !== undefined}
+          aria-label={side === "right" ? `${label}, 앞 장과 2열` : `${label}, 다음 장과 2열로 보기`}
+          className="group absolute top-0 right-0 flex size-11 items-start justify-end p-1.5 outline-none"
+        >
+          <span
+            className={cn(
+              "flex h-7 items-center gap-1 rounded-md px-1.5 text-xs font-medium whitespace-nowrap text-white group-focus-visible:ring-3 group-focus-visible:ring-ring",
+              side ? "bg-blue-600" : "bg-black/60",
+            )}
+          >
+            <span className="flex gap-0.5" aria-hidden="true">
+              <span className={cn("h-3 w-1.5 rounded-[1px] border border-white", side === "left" && "bg-white")} />
+              <span className={cn("h-3 w-1.5 rounded-[1px] border border-white", side === "right" && "bg-white")} />
+            </span>
+            2열
+          </span>
+        </button>
       )}
       {item.kind === "video" && (
         <Play className="pointer-events-none absolute bottom-2 left-2 size-5 fill-white text-white drop-shadow" aria-hidden="true" />

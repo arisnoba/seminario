@@ -19,6 +19,10 @@
 }
 
 .stream { display: grid; gap: 24px; }
+/* Two side by side, on phones too. Each one's flex-grow is its share of the width. */
+.pair { display: flex; gap: inherit; }
+.pair figure { flex: 1 1 0; min-width: 0; }
+.pair video { width: 100%; }
 .photo { position: relative; overflow: hidden; }
 
 /* Rests on the bottom of the screen beside the much taller photo column. */

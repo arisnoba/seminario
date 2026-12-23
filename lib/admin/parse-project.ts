@@ -33,10 +33,10 @@ export function parseProject(value: unknown): AdminProject | null {
 
 function parseMedia(value: unknown): MediaItem | null {
   if (!isFields(value) || !isFields(value.focus)) return null;
-  const { id, kind, src, poster, alt, width, height } = value;
+  const { id, kind, src, poster, alt, width, height, pairNext } = value;
   const { x, y } = value.focus;
   if (!isId(id) || (kind !== "image" && kind !== "video") || !isFile(src) || !isText(alt)) return null;
   if ((poster !== null && !isFile(poster)) || !isPercent(x) || !isPercent(y)) return null;
   const size = isSize(width) && isSize(height) ? { width, height } : {};
-  return { id, kind, src, poster, alt, focus: { x, y }, ...size };
+  return { id, kind, src, poster, alt, focus: { x, y }, ...size, ...(pairNext === true ? { pairNext } : {}) };
 }

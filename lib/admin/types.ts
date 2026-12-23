@@ -13,6 +13,8 @@ export type MediaItem = {
   /** Size in pixels. Unknown for the photos that came with the site. */
   width?: number;
   height?: number;
+  /** Shares its row on the detail page with the item after it. Absent when it doesn't. */
+  pairNext?: boolean;
 };
 
 export type AdminProject = {

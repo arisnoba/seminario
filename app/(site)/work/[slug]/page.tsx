@@ -7,6 +7,8 @@ import { Portrait } from "@/components/portrait";
 import { ProjectVideo } from "@/components/project-video";
 import { JsonLd } from "@/components/json-ld";
 import { parseCredits } from "@/lib/credits";
+import { pairMedia } from "@/lib/media-pairs";
+import type { PublicMedia } from "@/lib/public-project";
 import { projectMetadata, projectSchema } from "@/lib/seo";
 import { getPublicProjects } from "@/lib/server/public-content";
 import styles from "./work.module.css";
@@ -25,6 +27,26 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const project = await findProject(slug);
   return project ? projectMetadata(project) : {};
+}
+
+/** Width over height. Without a known size, the shape `Portrait` and `ProjectVideo` fall back to. */
+const shapeOf = ({ kind, width, height }: PublicMedia) => (width && height ? width / height : kind === "video" ? 16 / 9 : 4 / 5);
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
+
+/** `share` is its part of the row's width. Shared out by shape, a pair is equally tall without cropping. */
+function WorkMedia({ item, share, cover }: { item: PublicMedia; share: number; cover?: string }) {
+  const sizes = `(max-width: 860px) ${Math.ceil(100 * share)}vw, ${Math.ceil(61 * share)}vw`;
+  return (
+    <figure style={share < 1 ? { flexGrow: share } : undefined}>
+      {item.kind === "video" ? (
+        <ProjectVideo video={item} cover={cover} />
+      ) : (
+        <div className={styles.photo} data-photo="" data-reveal={cover ? undefined : ""}>
+          <Portrait photo={item} sizes={sizes} quality={85} cover={cover} priority={cover !== undefined} natural />
+        </div>
+      )}
+    </figure>
+  );
 }
 
 export default async function WorkPage({ params }: Params) {
@@ -47,17 +69,12 @@ export default async function WorkPage({ params }: Params) {
       <main className={styles.work}>
         <article className={styles.layout}>
           <PhotoStream className={styles.stream}>
-            {project.media.map((item, index) => (
-              <figure key={item.id}>
-                {item.kind === "video" ? (
-                  <ProjectVideo video={item} cover={index === 0 ? project.slug : undefined} />
-                ) : (
-                  <div className={styles.photo} data-photo="" data-reveal={index === 0 ? undefined : ""}>
-                    <Portrait photo={item} sizes="(max-width: 860px) 100vw, 61vw" quality={85} cover={index === 0 ? project.slug : undefined} priority={index === 0} natural />
-                  </div>
-                )}
-              </figure>
-            ))}
+            {pairMedia(project.media).map((row) => {
+              const figures = row.map((item) => (
+                <WorkMedia key={item.id} item={item} share={shapeOf(item) / sum(row.map(shapeOf))} cover={item === project.media[0] ? project.slug : undefined} />
+              ));
+              return row.length > 1 ? <div key={row[0].id} className={styles.pair}>{figures}</div> : figures;
+            })}
           </PhotoStream>
           <div className={styles.rail}>
             <header className={styles.title}>
