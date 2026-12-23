@@ -30,12 +30,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function WorkPage({ params }: Params) {
   const { slug } = await params;
   const project = await findProject(slug);
-  if (!project) notFound();
+  if (!project?.heading) notFound();
+  const { heading } = project;
 
   const meta = [
-    { label: "Client", value: project.client },
-    { label: "Year", value: project.year },
+    { label: "Artist", value: heading.artist, wide: true },
     { label: "Role", value: project.role },
+    { label: "Year", value: project.year },
   ].filter(({ value }) => value);
   const credits = parseCredits(project.credits);
 
@@ -60,11 +61,11 @@ export default async function WorkPage({ params }: Params) {
           </PhotoStream>
           <div className={styles.rail}>
             <header className={styles.title}>
-              <h1>{project.artist}</h1>
-              {project.title && <p>{project.title}</p>}
+              <h1>{heading.title}</h1>
+              {heading.client && <p>{heading.client}</p>}
             </header>
             <dl className={styles.meta}>
-              {meta.map(({ label, value }) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+              {meta.map(({ label, value, wide }) => <div key={label} className={wide ? styles.wide : undefined}><dt>{label}</dt><dd>{value}</dd></div>)}
             </dl>
             {credits.length > 0 && (
               <>
@@ -84,9 +85,6 @@ export default async function WorkPage({ params }: Params) {
               </>
             )}
             <div className={styles.railFoot}>
-              {project.instagramUrl ? (
-                <a href={project.instagramUrl} target="_blank" rel="noreferrer">Original post</a>
-              ) : null}
               <a href="/contact">Work together</a>
             </div>
           </div>

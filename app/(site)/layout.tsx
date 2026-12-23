@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "@fontsource/oranienbaum/latin-400.css";
 import "@fontsource/dm-sans/latin-400.css";
 import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
 import "lenis/dist/lenis.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { site } from "@/data/projects";

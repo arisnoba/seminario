@@ -8,6 +8,9 @@ export type PublicMedia =
   | ({ id: string; kind: "image" } & Photo)
   | { id: string; kind: "video"; src: string; alt: string; poster: string | null; position?: string; width?: number; height?: number };
 
+/** The work leads, then the magazine or brand. The artist is listed below them. Any but `title` may be empty. */
+export type WorkHeading = { title: string; client: string; artist: string };
+
 /** What visitors get to see of a project. */
 export type PublicProject = {
   slug: string;
@@ -22,6 +25,8 @@ export type PublicProject = {
   cover: Photo;
   /** Plays over the cover on the home page when the first item is a video. */
   coverVideo: string | null;
+  /** What the detail page calls the work. Null without one. */
+  heading: WorkHeading | null;
   // For the detail page. Empty without one, so unpublished details stay out of the Archive's HTML.
   client: string;
   role: string;
@@ -29,6 +34,14 @@ export type PublicProject = {
   instagramUrl: string;
   media: PublicMedia[];
 };
+
+/** Many titles are just the magazine's name, so that name is not shown twice. */
+function headingOf(project: AdminProject): WorkHeading {
+  const [title, client, artist] = [project.title.trim(), project.client.trim(), project.artist.trim()];
+  if (!title && !client) return { title: artist, client: "", artist: "" };
+  const repeated = !title || title.toLowerCase() === client.toLowerCase();
+  return { title: title || client, client: repeated ? "" : client, artist };
+}
 
 const positionOf = ({ focus }: MediaItem) => `${focus.x}% ${focus.y}%`;
 
@@ -51,6 +64,7 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
       hasPage,
       cover: { src: still, alt: altOf(first), position: positionOf(first) },
       coverVideo: hasPage && first.kind === "video" ? first.src : null,
+      heading: hasPage ? headingOf(project) : null,
       // Already the headline when there is no artist.
       client: hasPage && project.artist.trim() ? project.client.trim() : "",
       role: hasPage ? project.role.trim() : "",
