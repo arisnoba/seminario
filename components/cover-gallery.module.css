@@ -52,7 +52,7 @@
 @media (hover: hover) {
   .caption { opacity: 0; transition: opacity 250ms ease; }
   .slide a:hover .caption, .slide a:focus-visible .caption { opacity: 1; }
-  .artist, .project { padding: 3px 8px; background: var(--accent); color: var(--ink); }
+  .artist, .project { padding: 3px 8px; background: var(--accent); color: var(--paper); font-weight: 600; }
 }
 
 /* A pointer may already rest on a photo that has yet to open, so its caption waits for it. */
