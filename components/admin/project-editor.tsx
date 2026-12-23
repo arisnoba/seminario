@@ -8,12 +8,13 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { PROJECT_TYPES, validateProject, type ProjectErrors } from "@/lib/admin/project-rules";
+import { PROJECT_ROLES, PROJECT_TYPES, validateProject, type ProjectErrors } from "@/lib/admin/project-rules";
 import { repository, RepositoryError } from "@/lib/admin/repository";
 import type { Visibility } from "@/lib/admin/types";
 import { CreditsField } from "./credits-field";
 import { FormField, invalidProps } from "./form-field";
 import { MediaField } from "./media-field";
+import { RolesField } from "./roles-field";
 import { useProjectForm } from "./use-project-form";
 import { VisibilityField } from "./visibility-field";
 
@@ -125,7 +126,7 @@ export function ProjectEditor({ id }: { id: string }) {
           <FormField id="title" label="제목" error={errors.title}>
             <Input id="title" className="h-11" autoComplete="off" value={project.title} onChange={(event) => update({ title: event.target.value })} {...invalidProps("title", errors.title)} />
           </FormField>
-          <FormField id="client" label="클라이언트 (매체, 브랜드)">
+          <FormField id="client" label="매체 · 브랜드">
             <Input id="client" className="h-11" autoComplete="off" value={project.client} onChange={(event) => update({ client: event.target.value })} />
             <p className="text-sm text-muted-foreground">아티스트를 비워두면 이 이름이 대신 나와요.</p>
           </FormField>
@@ -147,7 +148,7 @@ export function ProjectEditor({ id }: { id: string }) {
             <h2 className="font-medium">상세페이지</h2>
             {!isHome && (
               <p className="text-sm text-muted-foreground">
-                메인에 노출할 때만 입력하면 돼요.{project.credits || project.role ? " 입력해둔 내용은 그대로 보관돼요." : ""}
+                메인에 노출할 때만 입력하면 돼요.{project.credits || (project.role && project.role !== PROJECT_ROLES[0]) ? " 입력해둔 내용은 그대로 보관돼요." : ""}
               </p>
             )}
           </div>
@@ -155,9 +156,7 @@ export function ProjectEditor({ id }: { id: string }) {
           {(isHome || errors.instagramUrl) && (
             <>
               <CreditsField value={project.credits} onChange={(credits) => update({ credits })} />
-              <FormField id="role" label="담당 역할 (선택)">
-                <Input id="role" className="h-11" autoComplete="off" placeholder="Hair Direction, On-Set Styling" value={project.role} onChange={(event) => update({ role: event.target.value })} />
-              </FormField>
+              <RolesField value={project.role} onChange={(role) => update({ role })} />
               <FormField id="instagramUrl" label="인스타그램 게시물 주소 (선택)" error={errors.instagramUrl}>
                 <Input id="instagramUrl" type="url" className="h-11" autoComplete="off" placeholder="https://www.instagram.com/p/…" value={project.instagramUrl} onChange={(event) => update({ instagramUrl: event.target.value })} {...invalidProps("instagramUrl", errors.instagramUrl)} />
               </FormField>

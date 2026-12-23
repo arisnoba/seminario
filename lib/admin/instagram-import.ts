@@ -1,3 +1,4 @@
+import { PROJECT_ROLES } from "./project-rules.ts";
 import type { AdminProject, MediaItem } from "./types";
 
 /** A downloaded post, as written in its post.json. */
@@ -73,7 +74,7 @@ export function toImportedProject(
     year: String(post.year),
     type: magazine ? "Editorial" : "",
     client,
-    role: "",
+    role: PROJECT_ROLES[0],
     credits: credited ? post.caption.trim() : "",
     instagramUrl: `https://www.instagram.com/p/${post.shortcode}/`,
     visibility: "hidden",
