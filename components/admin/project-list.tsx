@@ -4,7 +4,7 @@ import { DragDropProvider } from "@dnd-kit/react";
 import { isSortable } from "@dnd-kit/react/sortable";
 import { Plus, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,14 +29,17 @@ type Filter = keyof typeof FILTERS;
 
 const SAVE_FAILED = "저장하지 못했어요. 다시 시도해주세요.";
 
+// Outlives the list, so coming back from the editor lands where it was left.
+let lastView: { tab: Tab; filter: Filter; query: string; scrollY: number } = { tab: "all", filter: "all", query: "", scrollY: 0 };
+
 export function ProjectList() {
   const router = useRouter();
   const [projects, setProjects] = useState<AdminProject[]>();
   const [drafts, setDrafts] = useState<AdminProject[]>([]);
   const [failed, setFailed] = useState(false);
-  const [tab, setTab] = useState<Tab>("all");
-  const [filter, setFilter] = useState<Filter>("all");
-  const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<Tab>(lastView.tab);
+  const [filter, setFilter] = useState<Filter>(lastView.filter);
+  const [query, setQuery] = useState(lastView.query);
 
   const load = useCallback(
     () => repository.load().then(
@@ -47,6 +50,10 @@ export function ProjectList() {
   );
 
   useEffect(() => { void load(); }, [load]);
+
+  // The rows arrive after the page does, so the browser cannot restore the position itself.
+  const loaded = projects !== undefined;
+  useLayoutEffect(() => { if (loaded) window.scrollTo(0, lastView.scrollY); }, [loaded]);
 
   if (failed) return <Message>목록을 불러오지 못했어요. 페이지를 새로고침해주세요.</Message>;
   if (!projects) return <Message>불러오는 중…</Message>;
@@ -96,7 +103,11 @@ export function ProjectList() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-2xl pb-32">
+    <div
+      className="mx-auto min-h-dvh max-w-2xl pb-32"
+      // Read on the click that leaves: by unmount the editor has already moved the page.
+      onClickCapture={() => { lastView = { tab, filter, query, scrollY: window.scrollY }; }}
+    >
       <header className="sticky top-0 z-10 space-y-3 bg-background/95 px-4 pt-4 pb-3 backdrop-blur">
         <h1 className="text-xl font-semibold">프로젝트</h1>
         <div className="flex gap-2">
