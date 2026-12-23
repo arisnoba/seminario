@@ -5,10 +5,10 @@
  */
 export const about = {
   portrait: {
-    src: "/about/portrait.webp",
-    alt: "Studio portrait of a man with a blunt black fringe, in a dark hooded jacket and wide jeans, on a monitor",
+    src: "/about/studio-portrait.webp",
+    alt: "Studio portrait of a man with a blunt black fringe, in a dark hooded jacket and wide jeans, standing on a grey backdrop",
     width: 1440,
-    height: 1794,
+    height: 1920,
   },
   /** Who, where, and in which field. */
   intro:
