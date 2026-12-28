@@ -14,6 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(seo.url),
   title: { default: seo.title, template: `%s | ${site.name}` },
   description: seo.description,
+  verification: { other: { "naver-site-verification": seo.naverVerification } },
   // Placeholder text should not end up in search results.
   robots: site.prototype ? { index: false, follow: false } : { index: true, follow: true, "max-image-preview": "large" },
 };

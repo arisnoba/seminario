@@ -17,4 +17,5 @@ export const seo = {
   },
   archiveDescription: "Every project in the Seminario portfolio, by artist, publication, type, and year.",
   contactDescription: "Contact Park Semin (Seminario) for hair styling bookings and collaborations.",
+  naverVerification: "5ec77b8732291a95cea0d02d516554e6316e209c",
 } as const;
