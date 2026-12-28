@@ -22,6 +22,7 @@ export function ProjectVideo({ video, cover }: { video: Video; cover?: string })
       // The page transition swaps in the frame that was showing on the home page.
       suppressHydrationWarning
       src={video.src}
+      crossOrigin="anonymous"
       poster={video.poster ?? undefined}
       aria-label={video.alt}
       controls

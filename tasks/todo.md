@@ -87,8 +87,14 @@
 - [ ] 인스타그램을 다시 적재하면 `upload-media.mjs`도 다시 실행
 - [x] Neon 연결 (아래)
 - [x] 브라우저에서 R2로 직접 업로드: `/api/admin/uploads`가 10분짜리 서명 주소(종류·크기 고정)를 발급. 막히면 서버 업로드로 대신함 (`lib/admin/repository.ts`)
-- [ ] 버킷 CORS 규칙 추가 (대시보드). 그전까지는 서버를 거쳐 업로드되며, Vercel에서는 4.5MB를 넘는 파일이 실패
-- [ ] CORS 추가 후 실제 브라우저에서 직접 업로드 확인
+- [x] 버킷 CORS 규칙 추가, `localhost:3000` 실제 브라우저에서 6MB 직접 업로드 확인
+- [ ] CORS에 `https://www.seminario.kr`(실제 주소)와 `dev` 프리뷰 주소 추가
+- [ ] Vercel 환경 변수(Production·Preview) 설정 후 재배포. 지금 배포본은 예시 프로젝트를 보여줌
+- [x] Vercel 함수 리전 `sin1` (대시보드에서 변경, 재배포 뒤 적용)
+- [x] 영상은 `media.seminario.kr`로 307 (`lib/media-redirects.ts`, `R2_PUBLIC_URL`이 있을 때만). 전환 효과가 영상 화면을 읽으므로 `crossOrigin` 지정
+- [x] 버킷 CORS에 GET·HEAD 추가, Vercel에 `R2_PUBLIC_URL` 추가. 로컬 브라우저에서 재생·전환 확인
+- [ ] CORS 추가 전에 요청한 영상은 헤더 없이 캐시에 남음(4시간). `media.seminario.kr` 캐시 purge
+- 속도: 이 회선에서는 Cloudflare가 `LAX`에서 응답해 시작은 0.2초쯤 늦고, 27MB 전체 받기는 2.7~3.4초(서버 경유는 1.6~12초)
 - [ ] (배포 전) 공개 도메인으로 직접 전달
 
 # Neon 연결

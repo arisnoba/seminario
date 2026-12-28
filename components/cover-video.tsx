@@ -16,6 +16,7 @@ export function CoverVideo({ src, position }: { src: string; position?: string }
       className={styles.video}
       style={{ objectPosition: position }}
       src={src}
+      crossOrigin="anonymous"
       data-started={started || undefined}
       onPlaying={() => setStarted(true)}
       muted

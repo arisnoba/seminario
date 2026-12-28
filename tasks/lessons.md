@@ -14,3 +14,5 @@
 - **터치에서 레이아웃을 움직이는 효과**: 손가락이 화면을 직접 잡고 있어 벽 전체를 늘리면 사진이 손에서 미끄러진다. 레퍼런스를 따라 할 때는 휴대폰용 분기까지 읽는다.
 - **비율이 다른 View Transition**: `::view-transition-old/new`는 기본이 `overflow: visible`이라 `object-fit: cover`만으로는 넘친 부분이 틀 밖에 보인다. `overflow: clip`을 함께 쓴다. 애니메이션을 중간에 멈추고 캡처해야 드러난다.
 - **Node 테스트는 통과하는데 Next 서버에서 실패**: Next가 `fetch`를 감싸서 `Request` 본문이 스트림이 되고(업로드 411), 응답 본문 `cancel()`이 끝나지 않는다. 원래 본문으로 `fetch`하고, 버릴 본문은 끝까지 읽는다. 외부 API 연동은 실행 중인 서버를 거쳐서도 확인한다.
+- **배포 도메인**: `seminario.kr`은 `www.seminario.kr`로 308 이동한다. CORS `AllowedOrigins`, `BETTER_AUTH_URL`, OAuth redirect URI를 안내하기 전에 `curl`로 최종 주소를 확인한다.
+- **R2 CORS를 나중에 추가하면**: 그 전에 `media.seminario.kr`에서 받은 응답은 CORS 헤더 없이 Cloudflare에 캐시된다. CORS 규칙을 먼저 넣고 파일을 요청하며, 이미 요청했다면 캐시를 purge한다.
