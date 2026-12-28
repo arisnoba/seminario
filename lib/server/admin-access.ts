@@ -1,17 +1,18 @@
+import { adminMode } from "./admin-policy";
+import { isSignedInAdmin } from "./auth";
 import { ContentError } from "./content-store";
 import { isLocalHost } from "./local-host";
-
-/** There is no login yet, so the admin exists only on the development server. */
-export const adminEnabled = process.env.NODE_ENV === "development";
 
 type Handler<Context> = (request: Request, context: Context) => Promise<Response>;
 
 /** Wraps an admin route: access, cross-site requests, and errors. */
 export function adminRoute<Context>(handler: Handler<Context>): Handler<Context> {
   return async (request, context) => {
-    if (!adminEnabled) return new Response(null, { status: 404 });
-    // Reads too: they return unpublished work.
-    if (!isLocalHost(request.headers.get("host"))) return problem(403, "허용되지 않은 주소예요.");
+    const mode = adminMode(process.env);
+    if (mode === "closed") return new Response(null, { status: 404 });
+    // Reads are checked too: they return unpublished work.
+    if (mode === "open" && !isLocalHost(request.headers.get("host"))) return problem(403, "허용되지 않은 주소예요.");
+    if (mode === "login" && !(await isSignedInAdmin(request.headers))) return problem(401, "다시 로그인해주세요.");
     if (request.method !== "GET" && !isSameOrigin(request)) return problem(403, "허용되지 않은 요청이에요.");
     try {
       return await handler(request, context);

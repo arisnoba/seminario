@@ -1,8 +1,6 @@
-import { notFound } from "next/navigation";
 import { ProjectList } from "@/components/admin/project-list";
-import { adminEnabled } from "@/lib/server/admin-access";
+import { requireAdmin } from "@/lib/server/require-admin";
 
-export default function AdminPage() {
-  if (!adminEnabled) notFound();
-  return <ProjectList />;
+export default async function AdminPage() {
+  return <ProjectList signOut={await requireAdmin()} />;
 }

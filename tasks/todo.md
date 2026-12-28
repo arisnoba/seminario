@@ -26,7 +26,7 @@
 - Tailwind와 shadcn은 `app/(admin)`에만. 공개 화면은 `app/(site)`로 옮겼다
 
 ## 남은 일
-- [ ] Google 로그인. 배포 전 필수
+- [x] Google 로그인 (아래)
 - [ ] Neon, R2 연결과 업로드 진행률. 배포 환경에서는 저장 후 공개 페이지 재검증(`revalidatePath`)도 필요
 - [x] 공개 화면이 관리자 데이터를 읽게 하기: 상세페이지의 사진 수 제한 해제와 영상 재생, 크레딧 그룹
 - [x] 아카이브만 노출하는 프로젝트의 링크와 상세페이지 제거, 휴대폰에서는 탭하면 이미지 표시
@@ -102,3 +102,16 @@
 ## 남은 일
 - [ ] (보류) `scripts/import-instagram.mjs`는 로컬 파일에만 쓴다. 평소에는 쓰지 않고, 밀린 게시글을 다시 적재할 일이 생기면 먼저 DB를 읽고 쓰도록 바꾸고 R2 업로드까지 실행
 - [ ] 배포 환경에 `CONTENT_STORAGE`, `MEDIA_STORAGE` 설정. 저장 후 `revalidatePath`
+
+# Google 로그인
+
+## 결정
+- Better Auth, DB 없이 암호화 쿠키 세션. `ADMIN_EMAILS`의 인증된 주소만 (`lib/server/admin-policy.ts`), 화면과 API가 매 요청 확인
+- 개발 서버는 로그인 없이, `ADMIN_LOGIN=on`일 때만 로그인. 배포 환경에서 설정이 빠지면 관리자는 404
+
+## 결과
+- [x] test 88개, typecheck, lint, build. 개발·프로덕션 서버에서 401/404/리디렉션, Google이 리디렉션 URI 수락
+- [ ] 실제 Google 계정으로 로그인, 허용되지 않은 계정 거절, 로그아웃 확인
+
+## 남은 일
+- [ ] 배포 환경: `BETTER_AUTH_URL=https://seminario.kr`, 새 `BETTER_AUTH_SECRET`, `GOOGLE_*`, `ADMIN_EMAILS`

@@ -14,6 +14,7 @@ import { moveWithin, validateProject } from "@/lib/admin/project-rules";
 import { newId } from "@/lib/admin/new-id";
 import { repository, RepositoryError } from "@/lib/admin/repository";
 import type { AdminProject } from "@/lib/admin/types";
+import { SignOutButton } from "./auth-buttons";
 import { BrowserImport } from "./browser-import";
 import { ProjectRow } from "./project-row";
 
@@ -32,7 +33,8 @@ const SAVE_FAILED = "저장하지 못했어요. 다시 시도해주세요.";
 // Outlives the list, so coming back from the editor lands where it was left.
 let lastView: { tab: Tab; filter: Filter; query: string; scrollY: number } = { tab: "all", filter: "all", query: "", scrollY: 0 };
 
-export function ProjectList() {
+/** `signOut` shows the button, when a login is in use. */
+export function ProjectList({ signOut }: { signOut: boolean }) {
   const router = useRouter();
   const [projects, setProjects] = useState<AdminProject[]>();
   const [drafts, setDrafts] = useState<AdminProject[]>([]);
@@ -109,7 +111,10 @@ export function ProjectList() {
       onClickCapture={() => { lastView = { tab, filter, query, scrollY: window.scrollY }; }}
     >
       <header className="sticky top-0 z-10 space-y-3 bg-background/95 px-4 pt-4 pb-3 backdrop-blur">
-        <h1 className="text-xl font-semibold">프로젝트</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-xl font-semibold">프로젝트</h1>
+          {signOut && <SignOutButton />}
+        </div>
         <div className="flex gap-2">
           <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
             <TabsList aria-label="프로젝트 보기" className="h-11!">
