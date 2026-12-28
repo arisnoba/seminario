@@ -19,15 +19,15 @@ export function projectDescription(project: PublicProject) {
   return `${name} (${facts}).${role} From the portfolio of ${seo.person.name}, ${seo.person.jobTitle.toLowerCase()}.`;
 }
 
-/** Drawn by app/(site)/share.png. */
-export const SHARE_IMAGE = { url: "/share.png", alt: seo.title, width: 1200, height: 630 };
+/** Static share image in public/share.png. */
+export const SHARE_IMAGE = { url: "/share.png", alt: seo.title, width: 1200, height: 630, type: "image/png" };
 
 type Page = {
   path: string;
   /** Left out on the home page, which uses the site's own title. */
   title?: string;
   description: string;
-  image?: { url: string; alt: string; width?: number; height?: number };
+  image?: { url: string; alt: string; width?: number; height?: number; type?: string };
 };
 
 /** Next replaces `openGraph` as a whole on each page, so every page passes through here. */
@@ -41,6 +41,7 @@ export function pageMetadata({ path, title, description, image = SHARE_IMAGE }: 
       type: "website",
       siteName: site.name,
       locale: "en_US",
+      alternateLocale: ["ko_KR"],
       title: shareTitle,
       description,
       url: path,
