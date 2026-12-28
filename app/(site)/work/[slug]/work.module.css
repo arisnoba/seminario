@@ -88,6 +88,9 @@
 .credits a:hover { color: var(--accent); }
 
 .railFoot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   margin-top: 40px;
   font-size: 13px;
 }
@@ -101,6 +104,18 @@
   color: var(--paper);
   font-weight: 500;
 }
+
+.railFoot a.edit {
+  min-width: 44px;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.railFoot a.edit:hover { background: none; color: var(--ink); }
 
 @media (max-width: 860px) {
   .layout { grid-template-columns: minmax(0, 1fr); gap: 48px; }

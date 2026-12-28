@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "@/components/chrome";
 import { CreditText } from "@/components/credit-text";
+import { EditProjectLink } from "@/components/edit-project-link";
 import { PhotoStream } from "@/components/photo-stream";
 import { Portrait } from "@/components/portrait";
 import { ProjectVideo } from "@/components/project-video";
@@ -103,6 +104,7 @@ export default async function WorkPage({ params }: Params) {
             )}
             <div className={styles.railFoot}>
               <a href="/contact">Work together</a>
+              <EditProjectLink slug={project.slug} className={styles.edit} />
             </div>
           </div>
         </article>

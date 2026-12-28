@@ -3,7 +3,7 @@ export const seo = {
   /** Without a trailing slash. */
   url: "https://seminario.kr",
   title: "SEMINARIO 박세민 | Hair Stylist",
-  description: "서울에서 활동하는 헤어 스타일리스트 박세민(Seminario)입니다. 헤어부터 헤드피스, 가발까지 만들어요.",
+  description: "한 장면을 위한 머리를 만듭니다. 서울의 헤어 스타일리스트 박세민(Seminario)의 헤드피스와 가발, 화보 작업.",
   person: {
     name: "Park Semin",
     /** Other names people search for. */
