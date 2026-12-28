@@ -85,5 +85,20 @@
 - [x] 기존 파일 이전 (`scripts/upload-media.mjs`): 1,491개, 실패 0. `MEDIA_STORAGE=r2` 켬
 - [x] 검증: test 79개, typecheck, lint, 개발 서버에서 업로드·조회·404·416
 - [ ] 인스타그램을 다시 적재하면 `upload-media.mjs`도 다시 실행
-- [ ] (다음) Neon 연결: `DATABASE_URL` 필요
+- [x] Neon 연결 (아래)
 - [ ] (배포 전) 브라우저에서 R2로 직접 업로드, 공개 도메인으로 직접 전달
+
+# Neon 연결
+
+## 결정
+- 전체 콘텐츠를 `content` 테이블의 `jsonb` 한 행에 저장 (0.5MB, 편집자 1명). 버전이 바뀌었으면 최신 내용에 다시 적용 (`lib/server/content-document.ts`)
+- `CONTENT_STORAGE=neon`일 때만 Neon, 아니면 `.data/content.json`
+- `.data/content.json`은 전환 시점의 백업으로 남고 더는 갱신되지 않는다
+
+## 결과
+- [x] `scripts/upload-content.mjs`로 이전: 프로젝트 249, 임시저장 2, 파일과 일치
+- [x] test 84개, typecheck, lint. 실제 DB 동시 저장, 개발 서버에서 임시저장 생성·삭제
+
+## 남은 일
+- [ ] (보류) `scripts/import-instagram.mjs`는 로컬 파일에만 쓴다. 평소에는 쓰지 않고, 밀린 게시글을 다시 적재할 일이 생기면 먼저 DB를 읽고 쓰도록 바꾸고 R2 업로드까지 실행
+- [ ] 배포 환경에 `CONTENT_STORAGE`, `MEDIA_STORAGE` 설정. 저장 후 `revalidatePath`

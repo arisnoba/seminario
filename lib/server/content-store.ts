@@ -5,15 +5,17 @@ import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
+import { neon } from "@neondatabase/serverless";
 import { MAX_FILE_BYTES } from "@/lib/admin/limits";
 import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
 import { seedProjects } from "@/lib/admin/seed";
 import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
 import { parseRange } from "./byte-range";
+import { applyEdit, type DocumentStore, neonDocument, servingDatabaseUrl } from "./content-document";
 import { createR2, servingR2ConfigFrom } from "./r2";
 
-// Content is a stand-in for the remote database: a folder next to the code, kept out of git.
-// Files go to R2 when `MEDIA_STORAGE=r2`, and to the same folder otherwise.
+// Content goes to Neon when `CONTENT_STORAGE=neon`, and files to R2 when `MEDIA_STORAGE=r2`.
+// Otherwise both stay in a folder next to the code, kept out of git.
 const DATA_DIR = path.join(process.cwd(), ".data");
 const CONTENT_FILE = path.join(DATA_DIR, "content.json");
 const FILES_DIR = path.join(DATA_DIR, "files");
@@ -33,14 +35,33 @@ export class ContentError extends Error {
   }
 }
 
+const localDocument: DocumentStore<AdminContent> = {
+  async read() {
+    try {
+      return { data: JSON.parse(await readFile(CONTENT_FILE, "utf8")), version: 1 };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      return null;
+    }
+  },
+  // One process writes this file, and `change` already queues its writes.
+  async write(content) {
+    await mkdir(DATA_DIR, { recursive: true });
+    // Renaming is atomic: a crash cannot leave half a file.
+    const temporary = `${CONTENT_FILE}.${randomUUID()}`;
+    await writeFile(temporary, JSON.stringify(content, null, 2));
+    await rename(temporary, CONTENT_FILE);
+    return true;
+  },
+};
+
+const databaseUrl = servingDatabaseUrl(process.env);
+const contentDocument = databaseUrl ? neonDocument<AdminContent>(neon(databaseUrl)) : localDocument;
+const initialContent = (): AdminContent => ({ projects: seedProjects(), drafts: [] });
+
 /** All projects in display order, plus unsaved drafts. */
 export async function readContent(): Promise<AdminContent> {
-  try {
-    return JSON.parse(await readFile(CONTENT_FILE, "utf8"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-    return { projects: seedProjects(), drafts: [] };
-  }
+  return (await contentDocument.read())?.data ?? initialContent();
 }
 
 // Route bundles each get their own copy of this module, so the queue lives on globalThis.
@@ -49,13 +70,7 @@ const shared = globalThis as typeof globalThis & { contentQueue?: Promise<unknow
 /** Applies one change at a time, then deletes the files it left without a reference. */
 function change(edit: (content: AdminContent) => AdminContent): Promise<void> {
   const run = (shared.contentQueue ?? Promise.resolve()).catch(() => undefined).then(async () => {
-    const before = await readContent();
-    const after = edit(before);
-    await mkdir(DATA_DIR, { recursive: true });
-    // Renaming is atomic: a crash cannot leave half a file.
-    const temporary = `${CONTENT_FILE}.${randomUUID()}`;
-    await writeFile(temporary, JSON.stringify(after, null, 2));
-    await rename(temporary, CONTENT_FILE);
+    const { before, after } = await applyEdit(contentDocument, initialContent, edit);
 
     const used = new Set(filesOf(after));
     const dropped = filesOf(before).filter((src) => !used.has(src));
