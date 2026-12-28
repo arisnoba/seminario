@@ -71,3 +71,19 @@
 ## 남은 일
 - [ ] 원격 파일 저장소를 연결할 때 사진 주소가 `/media/`를 벗어나면 `next.config.ts`의 `images`에 추가
 - [ ] 배포 후 실제 네트워크와 휴대폰에서 다시 측정
+
+# R2 파일 저장소 연결
+
+## 결정
+- DB는 Neon, 파일은 R2. 배포처는 배포 직전에 정한다
+- 저장되는 주소는 `/media/<이름>` 그대로. 서버가 R2에서 읽어 전달하므로 버킷은 비공개여도 된다
+- `MEDIA_STORAGE=r2`일 때만 R2, 아니면 `.data/files`. 키만 넣었을 때는 전환하지 않는다 (파일 이전이 먼저)
+
+## 할 일
+- [x] `lib/server/r2.ts`와 테스트
+- [x] `content-store.ts`, `/media/[name]` 연결
+- [x] 기존 파일 이전 (`scripts/upload-media.mjs`): 1,491개, 실패 0. `MEDIA_STORAGE=r2` 켬
+- [x] 검증: test 79개, typecheck, lint, 개발 서버에서 업로드·조회·404·416
+- [ ] 인스타그램을 다시 적재하면 `upload-media.mjs`도 다시 실행
+- [ ] (다음) Neon 연결: `DATABASE_URL` 필요
+- [ ] (배포 전) 브라우저에서 R2로 직접 업로드, 공개 도메인으로 직접 전달

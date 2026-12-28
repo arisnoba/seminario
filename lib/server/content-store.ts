@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { createWriteStream } from "node:fs";
+import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
@@ -9,8 +9,11 @@ import { MAX_FILE_BYTES } from "@/lib/admin/limits";
 import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
 import { seedProjects } from "@/lib/admin/seed";
 import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
+import { parseRange } from "./byte-range";
+import { createR2, servingR2ConfigFrom } from "./r2";
 
-// Stand-in for the remote database and file storage: a folder next to the code, kept out of git.
+// Content is a stand-in for the remote database: a folder next to the code, kept out of git.
+// Files go to R2 when `MEDIA_STORAGE=r2`, and to the same folder otherwise.
 const DATA_DIR = path.join(process.cwd(), ".data");
 const CONTENT_FILE = path.join(DATA_DIR, "content.json");
 const FILES_DIR = path.join(DATA_DIR, "files");
@@ -19,6 +22,9 @@ const FILE_NAME = /^[\w-]+\.(jpg|mp4)$/;
 
 const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "video/mp4": "mp4" };
 const CONTENT_TYPES: Record<string, string> = { jpg: "image/jpeg", mp4: "video/mp4" };
+
+const config = servingR2ConfigFrom(process.env);
+const r2 = config && createR2(config);
 
 /** A request the store refuses. The message is safe to send back. */
 export class ContentError extends Error {
@@ -53,11 +59,15 @@ function change(edit: (content: AdminContent) => AdminContent): Promise<void> {
 
     const used = new Set(filesOf(after));
     const dropped = filesOf(before).filter((src) => !used.has(src));
-    await Promise.all(dropped.map((src) => rm(path.join(FILES_DIR, src.slice(MEDIA_URL.length)), { force: true })));
+    // The change is already saved, so a file that cannot be deleted is only reported.
+    const removed = await Promise.allSettled(dropped.map((src) => removeFile(src.slice(MEDIA_URL.length))));
+    for (const result of removed) if (result.status === "rejected") console.error("A file was left behind", result.reason);
   });
   shared.contentQueue = run;
   return run;
 }
+
+const removeFile = (name: string) => (r2 ? r2.remove(name) : rm(path.join(FILES_DIR, name), { force: true }));
 
 const filesOf = ({ projects, drafts }: AdminContent) =>
   [...projects, ...drafts]
@@ -142,7 +152,12 @@ export async function storeFile(type: string | null, body: ReadableStream | null
     },
   });
   try {
+    // Written here first, so the size is checked before anything reaches R2.
     await pipeline(Readable.fromWeb(body), limit, createWriteStream(target));
+    if (r2) {
+      await r2.put(name, await readFile(target), CONTENT_TYPES[extension]);
+      await rm(target);
+    }
   } catch (error) {
     await rm(target, { force: true });
     throw error;
@@ -150,13 +165,42 @@ export async function storeFile(type: string | null, body: ReadableStream | null
   return `${MEDIA_URL}${name}`;
 }
 
-export async function findFile(name: string) {
+/** The response for one stored file, or for part of it when `range` asks. */
+export async function openFile(name: string, range: string | null): Promise<Response> {
   const extension = FILE_NAME.exec(name)?.[1];
-  if (!extension) return null;
-  const file = path.join(FILES_DIR, name);
-  try {
-    return { file, size: (await stat(file)).size, type: CONTENT_TYPES[extension] };
-  } catch {
-    return null;
+  if (!extension) return new Response(null, { status: 404 });
+  const headers = new Headers({
+    "Accept-Ranges": "bytes",
+    // Names are random and files never change.
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Type": CONTENT_TYPES[extension],
+    "X-Content-Type-Options": "nosniff",
+  });
+  return r2 ? openRemote(name, range, headers) : openLocal(name, range, headers);
+}
+
+async function openRemote(name: string, range: string | null, headers: Headers) {
+  const found = await r2!.get(name, range);
+  if (found.status !== 200 && found.status !== 206) return new Response(null, { status: found.status });
+  for (const header of ["Content-Length", "Content-Range"]) {
+    const value = found.headers.get(header);
+    if (value) headers.set(header, value);
   }
+  return new Response(found.body, { status: found.status, headers });
+}
+
+async function openLocal(name: string, header: string | null, headers: Headers) {
+  const file = path.join(FILES_DIR, name);
+  const size = await stat(file).then((found) => found.size, () => null);
+  if (size === null) return new Response(null, { status: 404 });
+
+  const range = parseRange(header, size);
+  if (range === "unsatisfiable") {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+  const { start, end } = range ?? { start: 0, end: size - 1 };
+  headers.set("Content-Length", String(end - start + 1));
+  if (range) headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  const body = Readable.toWeb(createReadStream(file, { start, end })) as unknown as BodyInit;
+  return new Response(body, { status: range ? 206 : 200, headers });
 }

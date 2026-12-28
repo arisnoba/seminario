@@ -7,3 +7,4 @@ next-env.d.ts
 .data/
 public/portfolio/
 data/instagram-accounts.csv
+.env*
