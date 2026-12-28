@@ -1,7 +1,7 @@
 /** What search engines and AI assistants are told about the site. */
 export const seo = {
   /** Without a trailing slash. */
-  url: "https://seminario.kr",
+  url: "https://www.seminario.kr",
   title: "SEMINARIO — Hair Stylist Portfolio",
   description:
     "Portfolio of Park Semin (박세민, Seminario), a hair stylist creating hair, headpieces, and wigs for editorials, albums, music videos, and campaigns.",
