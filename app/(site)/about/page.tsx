@@ -23,6 +23,7 @@ export default async function AboutPage() {
           </div>
           <div className={styles.text}>
             <p className={styles.intro}>{about.intro}</p>
+            <p className={styles.approach} lang="ko">{about.introKo}</p>
             <section>
               <h2>Specialties</h2>
               <ul className={styles.specialties}>

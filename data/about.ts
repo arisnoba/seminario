@@ -1,7 +1,6 @@
 /**
  * The About page. The same words go to search engines and AI assistants (lib/seo.ts), so what
  * they quote is always what visitors can read.
- * Every value here except the name and the artists is a placeholder. Replace them all before setting `site.prototype` to false.
  */
 export const about = {
   portrait: {
@@ -13,6 +12,9 @@ export const about = {
   /** Who, where, and in which field. */
   intro:
     "I’m Park Semin (박세민), a hair stylist based in Seoul and available worldwide. As Seminario, I create hair, headpieces, and wigs for fashion editorials, album artwork, music videos, and brand campaigns.",
+  /** The same in Korean, for Korean searches. */
+  introKo:
+    "서울에서 활동하는 헤어 스타일리스트 박세민(세미나리오)입니다. 패션 화보, 앨범 아트워크, 뮤직비디오, 브랜드 캠페인을 위한 헤어와 헤드피스, 가발을 만듭니다. 해외 작업도 가능합니다.",
   /** The style of the work. */
   approach:
     "I treat hair as a sculptural material, working between fashion and art. Original headpieces and custom wigs are at the center of my practice, each designed for a single image. I build from silhouette, texture, and proportion, until the hair becomes a form of its own.",
@@ -52,7 +54,7 @@ export const about = {
     { label: "Based in", value: "Seoul, South Korea" },
     { label: "Available for", value: "Projects anywhere in the world" },
     { label: "Commissions", value: "Editorial, campaign, album, music video" },
-    { label: "Custom pieces", value: "Please allow three weeks before the shoot" },
+    { label: "Custom pieces", value: "Usually 2–4 weeks before the shoot, agreed per project" },
     { label: "Team", value: "On my own, or with assistants for larger casts" },
     { label: "Languages", value: "Korean, English" },
   ],

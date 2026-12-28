@@ -15,8 +15,7 @@ export const projectName = ({ artist, title, year }: PublicProject) => `${artist
 export function projectDescription(project: PublicProject) {
   const name = project.title ? projectName(project) : project.artist;
   const facts = [project.type, project.year].filter(Boolean).join(", ");
-  const role = project.role ? ` ${project.role}.` : "";
-  return `${name} (${facts}).${role} From the portfolio of ${seo.person.name}, ${seo.person.jobTitle.toLowerCase()}.`;
+  return `${name} (${facts}). ${project.role || "Hair"} by ${seo.person.name} (${seo.person.alternateNames[0]}).`;
 }
 
 /** Static share image in public/share.png. */
@@ -41,7 +40,6 @@ export function pageMetadata({ path, title, description, image = SHARE_IMAGE }: 
       type: "website",
       siteName: site.name,
       locale: "en_US",
-      alternateLocale: ["ko_KR"],
       title: shareTitle,
       description,
       url: path,
@@ -157,6 +155,8 @@ export function llmsText(projects: PublicProject[]) {
 > ${seo.description}
 
 ${about.intro}
+
+${about.introKo}
 
 ${about.approach}
 

@@ -2,12 +2,12 @@
 export const seo = {
   /** Without a trailing slash. */
   url: "https://seminario.kr",
-  title: "SEMINARIO — Hair Stylist Portfolio",
-  description: "Seoul hair stylist Park Semin (박세민, Seminario) — hair, headpieces, and wigs.",
+  title: "SEMINARIO 박세민 | Hair Stylist",
+  description: "서울에서 활동하는 헤어 스타일리스트 박세민(Seminario)입니다. 헤어부터 헤드피스, 가발까지 만들어요.",
   person: {
     name: "Park Semin",
     /** Other names people search for. */
-    alternateNames: ["박세민", "Seminario"],
+    alternateNames: ["박세민", "Seminario", "세미나리오"],
     jobTitle: "Hair Stylist",
     city: "Seoul",
     country: "KR",
