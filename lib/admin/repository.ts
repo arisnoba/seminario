@@ -18,6 +18,26 @@ const send = async (method: string, path: string, body?: unknown, options?: Requ
   });
 };
 
+/** Sends a file straight to remote storage. Null when it has to go through the server instead. */
+async function putDirect(file: Blob): Promise<string | null> {
+  const response = await call("uploads", {
+    method: "POST",
+    body: JSON.stringify({ type: file.type, size: file.size }),
+    headers: { "Content-Type": "application/json" },
+  });
+  const { upload } = await response.json();
+  if (!upload) return null;
+  try {
+    const stored = await fetch(upload.url, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
+    if (stored.ok) return upload.src;
+    console.warn(`Direct upload refused: ${stored.status}`);
+  } catch (error) {
+    // Usually the bucket's CORS rule does not allow this address.
+    console.warn("Direct upload blocked", error);
+  }
+  return null;
+}
+
 /** Everything the admin screens need from the server. */
 export const repository = {
   load: async (): Promise<AdminContent> => (await call("content", { cache: "no-store" })).json(),
@@ -31,6 +51,8 @@ export const repository = {
   removeDraft: (id: string) => send("DELETE", `drafts/${id}`),
   /** Uploads a file and returns its URL. */
   putFile: async (file: Blob): Promise<string> => {
+    const direct = await putDirect(file);
+    if (direct) return direct;
     const response = await call("files", { method: "POST", body: file, headers: { "Content-Type": file.type } });
     return (await response.json()).src;
   },

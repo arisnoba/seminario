@@ -151,11 +151,24 @@ export const saveDraft = (draft: AdminProject) =>
 export const removeDraft = (id: string) =>
   change(({ projects, drafts }) => ({ projects, drafts: without(drafts, id) }));
 
+function newFileName(type: string | null) {
+  const extension = EXTENSIONS[type ?? ""];
+  if (!extension) throw new ContentError(415, "JPG와 MP4만 올릴 수 있어요.");
+  return `${randomUUID()}.${extension}`;
+}
+
+/** Where the browser should PUT a file itself, or null when files are kept on this computer. */
+export async function createUpload(type: string, size: number) {
+  const name = newFileName(type);
+  if (!Number.isSafeInteger(size) || size < 1) throw new ContentError(400, "파일 크기가 올바르지 않아요.");
+  if (size > MAX_FILE_BYTES) throw new ContentError(413, "파일이 너무 커요.");
+  return r2 && { url: await r2.presignPut(name, type, size), src: `${MEDIA_URL}${name}` };
+}
+
 /** Stores an upload as it arrives and returns its URL. */
 export async function storeFile(type: string | null, body: ReadableStream | null): Promise<string> {
-  const extension = EXTENSIONS[type ?? ""];
-  if (!extension || !body) throw new ContentError(415, "JPG와 MP4만 올릴 수 있어요.");
-  const name = `${randomUUID()}.${extension}`;
+  const name = newFileName(type);
+  if (!body) throw new ContentError(400, "파일이 비어 있어요.");
   const target = path.join(FILES_DIR, name);
   await mkdir(FILES_DIR, { recursive: true });
   let size = 0;
@@ -170,7 +183,7 @@ export async function storeFile(type: string | null, body: ReadableStream | null
     // Written here first, so the size is checked before anything reaches R2.
     await pipeline(Readable.fromWeb(body), limit, createWriteStream(target));
     if (r2) {
-      await r2.put(name, await readFile(target), CONTENT_TYPES[extension]);
+      await r2.put(name, await readFile(target), type!);
       await rm(target);
     }
   } catch (error) {

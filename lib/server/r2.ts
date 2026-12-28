@@ -1,5 +1,8 @@
 import { AwsClient } from "aws4fetch";
 
+/** How long a browser has to start an upload. */
+const UPLOAD_SECONDS = 600;
+
 export type R2Config = { endpoint: string; bucket: string; accessKeyId: string; secretAccessKey: string };
 
 /** Null unless every key is present. */
@@ -37,6 +40,16 @@ export function createR2({ endpoint, bucket, accessKeyId, secretAccessKey }: R2C
   }
 
   return {
+    /** An address a browser can PUT one file of exactly this type and size to. */
+    presignPut: async (name: string, type: string, size: number) => {
+      const { url } = await client.sign(`${endpoint}/${bucket}/${name}?X-Amz-Expires=${UPLOAD_SECONDS}`, {
+        method: "PUT",
+        headers: { "Content-Type": type, "Content-Length": String(size) },
+        // Type and length are left out of the signature unless asked for.
+        aws: { signQuery: true, allHeaders: true },
+      });
+      return url;
+    },
     put: async (name: string, body: BufferSource, type: string) => {
       await send("PUT", name, [200], { body, headers: { "Content-Type": type } });
     },
