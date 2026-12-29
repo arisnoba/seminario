@@ -13,7 +13,7 @@
   /* The home wall is built from one measure: four columns of --column, with half
      a column between them. */
   --column: calc((100vw - var(--edge) * 2) / 5.5);
-  --display: "Oranienbaum", "Bodoni 72", "Didot", serif;
+  --display: "cofo-cinema1909", "Oranienbaum", "Bodoni 72", "Didot", serif;
   --body: "DM Sans", sans-serif;
 }
 

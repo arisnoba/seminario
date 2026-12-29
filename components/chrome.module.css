@@ -63,8 +63,8 @@
 
 .title, .wordmark {
   font-family: var(--display);
-  font-weight: 400;
-  letter-spacing: -.03em;
+  font-weight: 100;
+  letter-spacing: .01em;
 }
 
 .title {
@@ -73,7 +73,7 @@
   inset: 50% 0 auto;
   width: fit-content;
   margin-inline: auto;
-  font-size: min(21.2vw, 380px);
+  font-size: min(25vw, 450px);
   line-height: .82;
   translate: 0 -50%;
   pointer-events: none;
@@ -90,7 +90,7 @@
   to { clip-path: inset(-15% -5%); transform: none; }
 }
 
-.wordmark { padding-block: 10px; font-size: 26px; line-height: 1; }
+.wordmark { padding-block: 10px; font-size: 28px; letter-spacing: .03em; line-height: 1; }
 
 .footer {
   display: flex;

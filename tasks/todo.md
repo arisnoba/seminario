@@ -10,7 +10,7 @@
 - 상단 메뉴는 모든 페이지에서 고정, 색 없는 블러 6겹(soiaa.com 수치), 글자는 뒤 사진 밝기에 따라 검정/흰색 (`lib/ink.ts`, `lib/header-ink.ts`). 홈도 왼쪽은 SEMINARIO 워드마크
 - 좌우 여백은 전 페이지 공통 `--edge`, 최대 48px
 - Archive 행 간격은 링크 안쪽 패딩으로 (hover가 끊기지 않게)
-- 홈 이름과 워드마크 서체: Oranienbaum 400
+- 큰 글자(홈 이름, 워드마크, Contact) 서체: Adobe Fonts `cofo-cinema1909` 100, 불러오지 못하면 Oranienbaum. 파비콘은 Oranienbaum 그대로
 
 ## 남은 일
 - [ ] 상세 사진 원본을 고해상도로 교체 (현재 cover 587x887)

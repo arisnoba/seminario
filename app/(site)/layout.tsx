@@ -172,6 +172,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <link rel="stylesheet" href="https://use.typekit.net/bmg8kys.css" />
         <script dangerouslySetInnerHTML={{ __html: coverTransitions }} />
       </head>
       <body>

@@ -18,7 +18,8 @@
   /* With its icon the email is about 10.8em wide, so on small screens it just fits between the edges. */
   font-size: min(calc((100vw - var(--edge) * 2) / 11), 72px);
   font-style: normal;
-  letter-spacing: -.03em;
+  font-weight: 100;
+  letter-spacing: .01em;
   line-height: 1.08;
   white-space: nowrap;
 }
