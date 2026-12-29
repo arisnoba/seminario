@@ -83,7 +83,7 @@ export function toPublicProjects(projects: AdminProject[]): PublicProject[] {
       type: project.type,
       hasPage,
       cover: { src: still, alt: altOf(first), position: positionOf(first) },
-      coverVideo: hasPage && first.kind === "video" ? first.src : null,
+      coverVideo: hasPage && first.kind === "video" ? first.clip ?? first.src : null,
       heading: hasPage ? heading : { ...heading, client: "" },
       // Already the headline when there is no artist.
       client: hasPage && project.artist.trim() ? project.client.trim() : "",

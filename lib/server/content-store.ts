@@ -8,6 +8,7 @@ import type { ReadableStream } from "node:stream/web";
 import { neon } from "@neondatabase/serverless";
 import { revalidatePath } from "next/cache";
 import { MAX_FILE_BYTES } from "@/lib/admin/limits";
+import { withClip } from "@/lib/admin/cover-clips";
 import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
 import { seedProjects } from "@/lib/admin/seed";
 import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
@@ -90,7 +91,7 @@ const removeFile = (name: string) => (r2 ? r2.remove(name) : rm(path.join(FILES_
 
 const filesOf = ({ projects, drafts }: AdminContent) =>
   [...projects, ...drafts]
-    .flatMap(({ media }) => media.flatMap(({ src, poster }) => [src, poster ?? ""]))
+    .flatMap(({ media }) => media.flatMap(({ src, poster, clip }) => [src, poster ?? "", clip ?? ""]))
     .filter((src) => src.startsWith(MEDIA_URL) && FILE_NAME.test(src.slice(MEDIA_URL.length)));
 
 const without = (projects: AdminProject[], id: string) => projects.filter((project) => project.id !== id);
@@ -134,6 +135,16 @@ export function setVisibility(id: string, visibility: Visibility) {
     };
   });
 }
+
+/** Reaches drafts too, so saving one later does not lose the clip. */
+export const setClip = (src: string, clip: string) =>
+  change((content) => {
+    const projects = withClip(content.projects, src, clip);
+    if (projects.every((project, index) => project === content.projects[index])) {
+      throw new ContentError(404, "영상을 찾을 수 없어요.");
+    }
+    return { projects, drafts: withClip(content.drafts, src, clip) };
+  });
 
 export const removeProject = (id: string) =>
   change(({ projects, drafts }) => ({ projects: without(projects, id), drafts: without(drafts, id) }));

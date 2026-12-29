@@ -16,6 +16,7 @@ import { repository, RepositoryError } from "@/lib/admin/repository";
 import type { AdminProject } from "@/lib/admin/types";
 import { SignOutButton } from "./auth-buttons";
 import { BrowserImport } from "./browser-import";
+import { CoverClips } from "./cover-clips";
 import { ProjectRow } from "./project-row";
 
 type Tab = "all" | "home";
@@ -149,6 +150,7 @@ export function ProjectList({ signOut }: { signOut: boolean }) {
 
       <main className="px-4">
         <BrowserImport onImported={load} />
+        <CoverClips projects={projects} onDone={load} />
         {newDrafts.length > 0 && tab === "all" && filter === "all" && !words && (
           <ul aria-label="작성 중인 새 프로젝트" className="mb-2 border-b pb-2">
             {newDrafts.map((draft) => (

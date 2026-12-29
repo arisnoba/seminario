@@ -44,6 +44,7 @@ export const repository = {
   /** Ends the project's draft. */
   save: (project: AdminProject) => send("PUT", `projects/${project.id}`, project),
   setVisibility: (id: string, visibility: Visibility) => send("PATCH", `projects/${id}`, { visibility }),
+  setClip: (src: string, clip: string) => send("PUT", "clips", { src, clip }),
   remove: (id: string) => send("DELETE", `projects/${id}`),
   reorder: (ids: string[]) => send("PUT", "order", ids),
   // keepalive lets the last edit finish while the tab is being put away.

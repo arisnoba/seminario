@@ -6,6 +6,7 @@ import "@fontsource/dm-sans/latin-500.css";
 import "@fontsource/dm-sans/latin-600.css";
 import "lenis/dist/lenis.css";
 import { SmoothScroll } from "@/components/smooth-scroll";
+import { CLIP_SECONDS } from "@/lib/admin/cover-clips";
 import { site } from "@/data/projects";
 import { seo } from "@/data/seo";
 import "./globals.css";
@@ -103,7 +104,8 @@ const coverTransitions = `
     const video = videoIn(cover);
     if (!video || !state) return;
     if (video.poster) video.poster = state.frame;
-    video.currentTime = state.at;
+    // The home page only has the start of the video.
+    video.currentTime = cover.closest('[data-cover-rail]') ? state.at % ${CLIP_SECONDS} : state.at;
   }
 
   // Each page asks for the photo at its own size. Until that one arrives, the one just seen stands in.

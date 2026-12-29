@@ -1,4 +1,5 @@
 import { MAX_FILE_BYTES } from "./limits";
+import { makeClip } from "./make-clip";
 import { newId } from "./new-id";
 import { repository } from "./repository";
 import type { MediaItem } from "./types";
@@ -19,11 +20,17 @@ export async function importFile(file: File): Promise<MediaItem> {
   if (file.type === "video/mp4") {
     if (file.size > MAX_FILE_BYTES) throw new MediaError(`${file.name}: 영상은 500MB까지 올릴 수 있어요.`);
     const poster = await withObjectUrl(file, (url) => readPoster(url, file.name));
+    const clip = await makeClip(file).catch((error) => {
+      // The video still works without one, and the project list offers to try again.
+      console.warn("No clip for the home page", error);
+      return null;
+    });
     return {
       ...base,
       kind: "video",
       src: await repository.putFile(file),
       poster: await repository.putFile(poster.blob),
+      ...(clip ? { clip: await repository.putFile(clip) } : {}),
       width: poster.width,
       height: poster.height,
     };

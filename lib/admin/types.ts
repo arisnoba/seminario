@@ -7,6 +7,8 @@ export type MediaItem = {
   src: string;
   /** Still frame of a video, used wherever a photo is expected. */
   poster: string | null;
+  /** Short silent copy of a video for the home page. Without one, the whole video plays there. */
+  clip?: string;
   alt: string;
   /** Point kept in view when the photo is cropped, in percent. */
   focus: { x: number; y: number };
