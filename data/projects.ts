@@ -32,6 +32,7 @@ export type Project = {
 export const site = {
   name: "SEMINARIO",
   email: "seminariohair@gmail.com",
+  instagram: "seminario__",
   prototype: false,
   coverPreviewRepeats: 1,
 };
