@@ -6,10 +6,12 @@ import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 import { neon } from "@neondatabase/serverless";
+import { revalidatePath } from "next/cache";
 import { MAX_FILE_BYTES } from "@/lib/admin/limits";
 import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
 import { seedProjects } from "@/lib/admin/seed";
 import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
+import { stalePaths } from "@/lib/stale-paths";
 import { parseRange } from "./byte-range";
 import { applyEdit, type DocumentStore, neonDocument, servingDatabaseUrl } from "./content-document";
 import { createR2, servingR2ConfigFrom } from "./r2";
@@ -67,10 +69,12 @@ export async function readContent(): Promise<AdminContent> {
 // Route bundles each get their own copy of this module, so the queue lives on globalThis.
 const shared = globalThis as typeof globalThis & { contentQueue?: Promise<unknown> };
 
-/** Applies one change at a time, then deletes the files it left without a reference. */
+/** Applies one change at a time, marks the pages it changed, then deletes the files it left without a reference. */
 function change(edit: (content: AdminContent) => AdminContent): Promise<void> {
   const run = (shared.contentQueue ?? Promise.resolve()).catch(() => undefined).then(async () => {
     const { before, after } = await applyEdit(contentDocument, initialContent, edit);
+    // Each is rebuilt on its next visit.
+    for (const page of stalePaths(before.projects, after.projects)) revalidatePath(page);
 
     const used = new Set(filesOf(after));
     const dropped = filesOf(before).filter((src) => !used.has(src));

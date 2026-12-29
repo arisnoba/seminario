@@ -27,8 +27,9 @@
 
 ## 남은 일
 - [x] Google 로그인 (아래)
-- [ ] Neon, R2 연결과 업로드 진행률. 배포 환경에서는 저장 후 공개 페이지 재검증(`revalidatePath`)도 필요
+- [ ] Neon, R2 연결과 업로드 진행률
 - [x] 공개 화면이 관리자 데이터를 읽게 하기: 상세페이지의 사진 수 제한 해제와 영상 재생, 크레딧 그룹
+- [x] 저장 후 바뀐 공개 페이지만 다시 생성 (`lib/stale-paths.ts`). test 100개, typecheck, lint, 복사본 프로덕션 빌드에서 저장·비공개 확인
 - [x] 아카이브만 노출하는 프로젝트의 링크와 상세페이지 제거, 휴대폰에서는 탭하면 이미지 표시
 - [ ] 실제 iPhone에서 사진 선택과 드래그, 스크롤 늘어남 확인
 - [ ] 이전 브라우저 저장분을 다 옮기면 `lib/admin/browser-import.ts`와 배너 삭제
@@ -110,7 +111,7 @@
 
 ## 남은 일
 - [ ] (보류) `scripts/import-instagram.mjs`는 로컬 파일에만 쓴다. 평소에는 쓰지 않고, 밀린 게시글을 다시 적재할 일이 생기면 먼저 DB를 읽고 쓰도록 바꾸고 R2 업로드까지 실행
-- [ ] 배포 환경에 `CONTENT_STORAGE`, `MEDIA_STORAGE` 설정. 저장 후 `revalidatePath`
+- [ ] 배포 환경에 `CONTENT_STORAGE`, `MEDIA_STORAGE` 설정
 
 # Google 로그인
 
