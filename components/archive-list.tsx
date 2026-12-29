@@ -2,15 +2,15 @@
 
 import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
 import { projectHref } from "@/data/projects";
-import type { PublicProject } from "@/lib/public-project";
+import type { ArchiveRow } from "@/lib/public-project";
 import { Portrait } from "./portrait";
 import { useRowAccents } from "./use-row-accents";
 import styles from "./archive-list.module.css";
 
-export function ArchiveList({ projects }: { projects: PublicProject[] }) {
+export function ArchiveList({ projects }: { projects: ArchiveRow[] }) {
   const list = useRef<HTMLUListElement>(null);
   useRowAccents(list);
-  const [hovered, setHovered] = useState<PublicProject | null>(null);
+  const [hovered, setHovered] = useState<ArchiveRow | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
 
@@ -67,7 +67,7 @@ export function ArchiveList({ projects }: { projects: PublicProject[] }) {
   );
 }
 
-function Fields({ project }: { project: PublicProject }) {
+function Fields({ project }: { project: ArchiveRow }) {
   const { title, artist } = project.heading;
   const fields = [["Project", title], ["Artist", artist], ["Type", project.type], ["Year", project.year]];
   // The cell stays without an artist, so the columns keep their places.

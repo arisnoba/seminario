@@ -44,6 +44,16 @@ export function toHomeCover({ slug, artist, title, year, cover, coverVideo }: Pu
   return { slug, artist, title, year, cover, coverVideo };
 }
 
+/** What a row in the Archive shows. */
+export type ArchiveRow = Pick<PublicProject, "slug" | "type" | "year" | "hasPage" | "cover"> & {
+  heading: Pick<WorkHeading, "title" | "artist">;
+};
+
+/** Trimmed for the same reason as `toHomeCover`. */
+export function toArchiveRow({ slug, type, year, hasPage, cover, heading: { title, artist } }: PublicProject): ArchiveRow {
+  return { slug, type, year, hasPage, cover, heading: { title, artist } };
+}
+
 /** Many titles are just the magazine's name, so that name is not shown twice. */
 function headingOf(project: AdminProject): WorkHeading {
   const [title, client, artist] = [project.title.trim(), project.client.trim(), project.artist.trim()];

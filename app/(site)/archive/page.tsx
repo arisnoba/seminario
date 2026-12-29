@@ -2,6 +2,7 @@ import { SiteFooter, SiteHeader } from "@/components/chrome";
 import { ArchiveList } from "@/components/archive-list";
 import { JsonLd } from "@/components/json-ld";
 import { seo } from "@/data/seo";
+import { toArchiveRow } from "@/lib/public-project";
 import { archiveSchema, pageMetadata } from "@/lib/seo";
 import { getPublicProjects } from "@/lib/server/public-content";
 import styles from "./archive.module.css";
@@ -19,7 +20,7 @@ export default async function ArchivePage() {
           <h1>Archive</h1>
           <p>{projects.length} {projects.length === 1 ? "project" : "projects"}</p>
         </div>
-        <ArchiveList projects={projects} />
+        <ArchiveList projects={projects.map(toArchiveRow)} />
       </main>
       <SiteFooter />
     </>
