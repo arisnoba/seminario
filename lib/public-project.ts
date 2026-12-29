@@ -36,6 +36,14 @@ export type PublicProject = {
   media: PublicMedia[];
 };
 
+/** What a cover on the home page shows. */
+export type HomeCover = Pick<PublicProject, "slug" | "artist" | "title" | "year" | "cover" | "coverVideo">;
+
+/** Everything handed to the gallery is written into the page's HTML, so the detail page's content stays out. */
+export function toHomeCover({ slug, artist, title, year, cover, coverVideo }: PublicProject): HomeCover {
+  return { slug, artist, title, year, cover, coverVideo };
+}
+
 /** Many titles are just the magazine's name, so that name is not shown twice. */
 function headingOf(project: AdminProject): WorkHeading {
   const [title, client, artist] = [project.title.trim(), project.client.trim(), project.artist.trim()];

@@ -2,7 +2,7 @@
 
 import { useRef, type CSSProperties, type MouseEvent } from "react";
 import { projectHref } from "@/data/projects";
-import type { PublicProject } from "@/lib/public-project";
+import type { HomeCover } from "@/lib/public-project";
 import { CoverVideo } from "./cover-video";
 import { Portrait } from "./portrait";
 import { usePhotoMotion } from "./use-photo-motion";
@@ -13,7 +13,7 @@ const COLUMN_DELAY_MS = 70;
 /** Photos wait this long after the page starts, so the big name behind them opens first. */
 const OPENING_MS = 950;
 
-export function CoverGallery({ projects, repeats }: { projects: PublicProject[]; repeats: number }) {
+export function CoverGallery({ projects, repeats }: { projects: HomeCover[]; repeats: number }) {
   const covers = Array.from({ length: repeats }, () => projects).flat();
   const rail = useRef<HTMLUListElement>(null);
   usePhotoMotion(rail, { openingMs: OPENING_MS });
