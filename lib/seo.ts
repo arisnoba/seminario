@@ -156,8 +156,6 @@ export function llmsText(projects: PublicProject[]) {
 
 ${about.intro}
 
-${about.introKo}
-
 ${about.approach}
 
 ## Specialties

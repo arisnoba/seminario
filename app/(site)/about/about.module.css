@@ -45,7 +45,7 @@
 }
 
 .specialties p, .approach { font-size: 15px; line-height: 1.5; text-wrap: pretty; }
-.approach { max-width: 38em; word-break: keep-all; }
+.approach { max-width: 38em; }
 
 .terms {
   display: grid;

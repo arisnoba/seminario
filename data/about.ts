@@ -12,9 +12,6 @@ export const about = {
   /** Who, where, and in which field. */
   intro:
     "I’m Park Semin (박세민), a hair stylist based in Seoul and available worldwide. As Seminario, I create hair, headpieces, and wigs for fashion editorials, album artwork, music videos, and brand campaigns.",
-  /** The same in Korean, for Korean searches. */
-  introKo:
-    "서울에서 활동하는 헤어 스타일리스트 박세민(세미나리오)입니다. 패션 화보, 앨범 아트워크, 뮤직비디오, 브랜드 캠페인을 위한 헤어와 헤드피스, 가발을 만듭니다. 해외 작업도 가능합니다.",
   /** The style of the work. */
   approach:
     "I treat hair as a sculptural material, working between fashion and art. Original headpieces and custom wigs are at the center of my practice, each designed for a single image. I build from silhouette, texture, and proportion, until the hair becomes a form of its own.",

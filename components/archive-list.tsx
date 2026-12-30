@@ -72,7 +72,7 @@ function Fields({ project }: { project: ArchiveRow }) {
   const fields = [["Project", title], ["Artist", artist], ["Type", project.type], ["Year", project.year]];
   // The cell stays without an artist, so the columns keep their places.
   return fields.map(([label, value]) => (
-    <span key={label} className={styles.field}>
+    <span key={label} className={styles.field} data-field={label.toLowerCase()}>
       {(value || label !== "Artist") && <><span className={styles.label}>{label}</span> {value}</>}
     </span>
   ));

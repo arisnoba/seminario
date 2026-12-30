@@ -88,5 +88,17 @@
 }
 
 @media (max-width: 760px) {
-  .line { grid-template-columns: 1fr 1fr; row-gap: 14px; }
+  /* No hover to tell the rows apart, so lines do it. */
+  .list { --row-pad: 14px; margin: 0; }
+  .row { border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+  .row:last-child { border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+
+  /* The project on its own line, then the artist, with the year at the right end. */
+  .line { grid-template-columns: 1fr auto; column-gap: 16px; row-gap: 4px; }
+  .field { font-size: 13px; font-weight: 400; line-height: 1.4; color: var(--label, var(--muted)); }
+  .field[data-field="project"] { grid-column: 1 / -1; font-size: 15px; font-weight: 500; color: inherit; }
+  .field[data-field="type"] { display: none; }
+
+  /* Still read out by screen readers. */
+  .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
