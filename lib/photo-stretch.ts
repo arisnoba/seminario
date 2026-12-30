@@ -31,7 +31,8 @@ function followScroll(step: Step, paint: (state: StretchState) => void) {
 }
 
 function apply(element: HTMLElement, { settled, scale: full }: StretchState, origin: string, strength = 1) {
-  const scale = 1 + (full - 1) * strength;
+  // Never exactly 1, which Safari draws a pixel to the side (cover-gallery.module.css).
+  const scale = Math.max(1 + (full - 1) * strength, 1.00001);
   element.style.transformOrigin = settled ? "" : `50% ${origin}`;
   element.style.transform = settled ? "" : `scaleY(${scale.toFixed(5)})`;
 }

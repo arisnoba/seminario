@@ -17,3 +17,4 @@
 - **배포 도메인**: `www.seminario.kr`은 `seminario.kr`로 308 이동한다 (2026-12-28 변경). CORS `AllowedOrigins`, `BETTER_AUTH_URL`, OAuth redirect URI를 안내하기 전에 `curl`로 최종 주소를 확인한다.
 - **R2 CORS를 나중에 추가하면**: 그 전에 `media.seminario.kr`에서 받은 응답은 CORS 헤더 없이 Cloudflare에 캐시된다. CORS 규칙을 먼저 넣고 파일을 요청하며, 이미 요청했다면 캐시를 purge한다.
 - **뒤로가기 전환이 원격에서만 "틱" 바뀜**: 개발 서버는 bfcache가 없어 메인이 새로 열리며 등장 모션이 전환 누락을 가린다. 전환은 `next build && next start`에서도 확인하고, 상세를 끝까지 내린 상태에서 뒤로 간다.
+- **Safari에서 애니메이션이 끝날 때 사진이 좌우로 1~2px 튐**: `transform`이 있다가 없어지면 픽셀 위치가 다시 계산된다. 올라오는 움직임은 `top`으로, 늘리는 요소는 평소에도 `scaleY(1.00001)`로 둔다. 실제 Mac Safari는 `scaleY(1)`을 변형 없음으로 취급해 시뮬레이터에서 통과해도 튄다. `will-change`는 효과가 없었다. Playwright WebKit 캡처로는 안 보이며, iOS 시뮬레이터 `simctl io recordVideo` 영상의 프레임을 비교해서 확인한다.

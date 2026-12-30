@@ -164,7 +164,7 @@ const coverTransitions = `
     const from = sameOriginPath(window.navigation?.activation?.from?.url) ?? handoff?.from;
     const match = scene(from, location.pathname);
     if (match?.direction === 'return') {
-      seen.replaceSync('[data-cover-rail] [data-reveal]{clip-path:none!important;transform:none!important;transition:none!important}h1{animation:none!important}');
+      seen.replaceSync('[data-cover-rail] [data-reveal]{clip-path:none!important;top:0!important;transition:none!important}h1{animation:none!important}');
       restoreGallery();
     }
     const cover = prepare(event.viewTransition, match);

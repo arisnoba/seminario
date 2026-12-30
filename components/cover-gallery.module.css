@@ -61,6 +61,12 @@
   .slide .frame:not([data-opened]) + .caption { opacity: 0; }
 }
 
+/* The scroll stretch scales the whole list (lib/photo-stretch.ts). Safari draws a list scaled by
+   exactly 1 a pixel to the side of a stretched one, so it is never exactly 1, at rest or moving. */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .rail { transform: scaleY(1.00001); }
+}
+
 @media (max-width: 760px) {
   .rail {
     grid-template-columns: repeat(2, minmax(0, 1fr));
