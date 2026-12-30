@@ -8,3 +8,5 @@ next-env.d.ts
 public/portfolio/
 data/instagram-accounts.csv
 .env*
+.vercel
+.env*.local
