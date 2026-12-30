@@ -68,6 +68,9 @@ const coverTransitions = `
   const returnFromAbove = (bounds) => 'translate:0 ' + (1 - bounds.bottom) + 'px!important;';
 
   function prepare(transition, match, leaving = false) {
+    // A transition skipped here or by the browser itself (Safari, going back) rejects ready,
+    // which would otherwise be reported as an error.
+    transition.ready.catch(() => {});
     sheet.replaceSync('');
     const selector = match && '[data-project-cover="' + CSS.escape(match.slug) + '"]';
     const rail = document.querySelector('[data-cover-rail]');
@@ -76,8 +79,6 @@ const coverTransitions = `
     const bounds = cover?.getBoundingClientRect();
     const passed = leaving && match?.direction === 'return' && bounds?.bottom <= 0;
     if (!bounds || (bounds.bottom <= 0 && !passed) || bounds.top >= innerHeight || bounds.right <= 0 || bounds.left >= innerWidth) {
-      // Skipping rejects ready, which would otherwise be reported as an error.
-      transition.ready.catch(() => {});
       transition.skipTransition();
       return false;
     }
