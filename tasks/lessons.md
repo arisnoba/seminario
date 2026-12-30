@@ -16,3 +16,4 @@
 - **Node 테스트는 통과하는데 Next 서버에서 실패**: Next가 `fetch`를 감싸서 `Request` 본문이 스트림이 되고(업로드 411), 응답 본문 `cancel()`이 끝나지 않는다. 원래 본문으로 `fetch`하고, 버릴 본문은 끝까지 읽는다. 외부 API 연동은 실행 중인 서버를 거쳐서도 확인한다.
 - **배포 도메인**: `www.seminario.kr`은 `seminario.kr`로 308 이동한다 (2026-12-28 변경). CORS `AllowedOrigins`, `BETTER_AUTH_URL`, OAuth redirect URI를 안내하기 전에 `curl`로 최종 주소를 확인한다.
 - **R2 CORS를 나중에 추가하면**: 그 전에 `media.seminario.kr`에서 받은 응답은 CORS 헤더 없이 Cloudflare에 캐시된다. CORS 규칙을 먼저 넣고 파일을 요청하며, 이미 요청했다면 캐시를 purge한다.
+- **뒤로가기 전환이 원격에서만 "틱" 바뀜**: 개발 서버는 bfcache가 없어 메인이 새로 열리며 등장 모션이 전환 누락을 가린다. 전환은 `next build && next start`에서도 확인하고, 상세를 끝까지 내린 상태에서 뒤로 간다.

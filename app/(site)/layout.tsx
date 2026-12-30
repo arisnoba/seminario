@@ -63,14 +63,21 @@ const coverTransitions = `
     return index >= 0 ? '[data-cover-rail] > :nth-child(' + (index + 1) + ') ' + selector : selector;
   }
 
-  function prepare(transition, match) {
+  // A cover scrolled past waits just above the screen, so it can still come down into the gallery.
+  // It is captured apart from the page, which stays as it was. One pixel keeps it on screen.
+  const returnFromAbove = (bounds) => 'translate:0 ' + (1 - bounds.bottom) + 'px!important;';
+
+  function prepare(transition, match, leaving = false) {
     sheet.replaceSync('');
     const selector = match && '[data-project-cover="' + CSS.escape(match.slug) + '"]';
     const rail = document.querySelector('[data-cover-rail]');
     const frame = rail?.children[history.state?.seminarioGallery?.index];
     const cover = selector && (frame?.querySelector(selector) ?? document.querySelector(selector));
     const bounds = cover?.getBoundingClientRect();
-    if (!bounds || bounds.bottom <= 0 || bounds.top >= innerHeight || bounds.right <= 0 || bounds.left >= innerWidth) {
+    const passed = leaving && match?.direction === 'return' && bounds?.bottom <= 0;
+    if (!bounds || (bounds.bottom <= 0 && !passed) || bounds.top >= innerHeight || bounds.right <= 0 || bounds.left >= innerWidth) {
+      // Skipping rejects ready, which would otherwise be reported as an error.
+      transition.ready.catch(() => {});
       transition.skipTransition();
       return false;
     }
@@ -80,7 +87,7 @@ const coverTransitions = `
     // The frame closes in on the same point of the photo as the crop on the home page.
     const image = cover.querySelector('img');
     const focus = image ? getComputedStyle(image).objectPosition : cover.dataset.focus ?? '50% 50%';
-    sheet.replaceSync(coverSelector(cover, rail, selector) + '{view-transition-name:project-cover}'
+    sheet.replaceSync(coverSelector(cover, rail, selector) + '{' + (passed ? returnFromAbove(bounds) : '') + 'view-transition-name:project-cover}'
       + '::view-transition-old(project-cover),::view-transition-new(project-cover){object-position:' + focus + '}');
     const clear = () => sheet.replaceSync('');
     transition.finished.then(clear, clear);
@@ -136,7 +143,7 @@ const coverTransitions = `
     const from = location.pathname;
     const to = sameOriginPath(event.activation?.entry?.url) ?? linkTarget ?? sameOriginPath(document.referrer);
     linkTarget = undefined;
-    const cover = prepare(event.viewTransition, scene(from, to));
+    const cover = prepare(event.viewTransition, scene(from, to), true);
     if (!cover) return;
     try {
       sessionStorage.setItem(handoffKey, JSON.stringify({ from, to, time: Date.now(), video: readVideo(cover), photo: seenPhoto(cover) }));
