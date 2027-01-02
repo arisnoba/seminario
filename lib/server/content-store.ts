@@ -12,9 +12,11 @@ import { withClip } from "@/lib/admin/cover-clips";
 import { uniqueSlug, validateProject } from "@/lib/admin/project-rules";
 import { seedProjects } from "@/lib/admin/seed";
 import type { AdminContent, AdminProject, Visibility } from "@/lib/admin/types";
+import { parseVariant, type Variant, variantNames } from "@/lib/photo-variants";
 import { stalePaths } from "@/lib/stale-paths";
 import { parseRange } from "./byte-range";
 import { applyEdit, type DocumentStore, neonDocument, servingDatabaseUrl } from "./content-document";
+import { readVariant, type VariantStore } from "./photo-variant";
 import { createR2, servingR2ConfigFrom } from "./r2";
 
 // Content goes to Neon when `CONTENT_STORAGE=neon`, and files to R2 when `MEDIA_STORAGE=r2`.
@@ -87,7 +89,9 @@ function change(edit: (content: AdminContent) => AdminContent): Promise<void> {
   return run;
 }
 
-const removeFile = (name: string) => (r2 ? r2.remove(name) : rm(path.join(FILES_DIR, name), { force: true }));
+const removeOne = (name: string) => (r2 ? r2.remove(name) : rm(path.join(FILES_DIR, name), { force: true }));
+/** A photo goes together with its smaller copies. */
+const removeFile = (name: string) => Promise.all([name, ...variantNames(name)].map(removeOne));
 
 const filesOf = ({ projects, drafts }: AdminContent) =>
   [...projects, ...drafts]
@@ -210,16 +214,44 @@ export async function storeFile(type: string | null, body: ReadableStream | null
 
 /** The response for one stored file, or for part of it when `range` asks. */
 export async function openFile(name: string, range: string | null): Promise<Response> {
+  const variant = parseVariant(name);
+  if (variant) return openVariant(name, variant);
   const extension = FILE_NAME.exec(name)?.[1];
   if (!extension) return new Response(null, { status: 404 });
   const headers = new Headers({
     "Accept-Ranges": "bytes",
     // Names are random and files never change.
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Cache-Control": extension === "jpg" ? PHOTO_CACHE : "public, max-age=31536000, immutable",
     "Content-Type": CONTENT_TYPES[extension],
     "X-Content-Type-Options": "nosniff",
   });
   return r2 ? openRemote(name, range, headers) : openLocal(name, range, headers);
+}
+
+/** Photos also stay in Vercel's CDN, so one is read from storage and resized only once per region. */
+const PHOTO_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
+
+const variantStore: VariantStore = {
+  async read(name) {
+    if (!r2) return readFile(path.join(FILES_DIR, name)).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+      return null;
+    });
+    const found = await r2.get(name, null);
+    return found.status === 200 ? Buffer.from(await found.arrayBuffer()) : null;
+  },
+  async write(name, body) {
+    if (r2) await r2.put(name, new Uint8Array(body), "image/webp");
+    else await writeFile(path.join(FILES_DIR, name), body);
+  },
+};
+
+async function openVariant(name: string, variant: Variant) {
+  const body = await readVariant(name, variant, variantStore);
+  if (!body) return new Response(null, { status: 404 });
+  return new Response(new Uint8Array(body), {
+    headers: { "Cache-Control": PHOTO_CACHE, "Content-Type": "image/webp", "X-Content-Type-Options": "nosniff" },
+  });
 }
 
 async function openRemote(name: string, range: string | null, headers: Headers) {

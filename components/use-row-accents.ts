@@ -1,14 +1,15 @@
 "use client";
 
-import { getImageProps } from "next/image";
 import { useEffect, type RefObject } from "react";
 import { accentOf } from "@/lib/accent";
+import { variantNames } from "@/lib/photo-variants";
 
 const SAMPLE = 32;
 
 async function readAccent(src: string) {
   const image = new Image();
-  image.src = getImageProps({ src, alt: "", width: 64, height: 64 }).props.src;
+  // The smallest copy of an uploaded photo is plenty; other photos have none.
+  image.src = src.startsWith("/media/") ? variantNames(src)[0] ?? src : src;
   await image.decode();
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = SAMPLE;

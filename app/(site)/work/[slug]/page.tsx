@@ -43,7 +43,7 @@ function WorkMedia({ item, share, cover }: { item: PublicMedia; share: number; c
         <ProjectVideo video={item} cover={cover} />
       ) : (
         <div className={styles.photo} data-photo="" data-reveal={cover ? undefined : ""}>
-          <Portrait photo={item} sizes={sizes} quality={85} cover={cover} priority={cover !== undefined} natural />
+          <Portrait photo={item} sizes={sizes} cover={cover} priority={cover !== undefined} natural />
         </div>
       )}
     </figure>
