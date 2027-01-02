@@ -11,11 +11,8 @@ const localAddresses = Object.values(networkInterfaces())
 const nextConfig: NextConfig = {
   allowedDevOrigins: localAddresses,
   redirects: async () => mediaRedirects(process.env),
-  images: {
-    // Photos the site itself serves, resized to the width they are shown at.
-    localPatterns: ["/media/**", "/projects/**", "/about/**"].map((pathname) => ({ pathname, search: "" })),
-    qualities: [75, 85],
-  },
+  // Vercel's image optimisation has a small free allowance, and a full one leaves photos broken.
+  images: { unoptimized: true },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"] },
