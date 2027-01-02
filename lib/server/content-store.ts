@@ -228,8 +228,8 @@ export async function openFile(name: string, range: string | null): Promise<Resp
   return r2 ? openRemote(name, range, headers) : openLocal(name, range, headers);
 }
 
-/** Photos also stay in Vercel's CDN, so one is read from storage and resized only once per region. */
-const PHOTO_CACHE = "public, max-age=31536000, s-maxage=31536000, immutable";
+/** Photos also stay in Vercel's CDN, but only for a day there, so a deleted one does not linger. */
+const PHOTO_CACHE = "public, max-age=31536000, s-maxage=86400, immutable";
 
 const variantStore: VariantStore = {
   async read(name) {

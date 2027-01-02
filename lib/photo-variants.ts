@@ -14,8 +14,8 @@ const variantName = (name: string, width: number) => name.replace(/\.jpg$/, `-${
 
 export function parseVariant(name: string): Variant | null {
   const [, stem, size] = VARIANT_NAME.exec(name) ?? [];
-  const width = Number(size);
-  return VARIANT_WIDTHS.includes(width) ? { original: `${stem}.jpg`, width } : null;
+  const width = VARIANT_WIDTHS.find((offered) => String(offered) === size);
+  return width ? { original: `${stem}.jpg`, width } : null;
 }
 
 export const variantNames = (name: string) => (name.endsWith(".jpg") ? VARIANT_WIDTHS.map((width) => variantName(name, width)) : []);
